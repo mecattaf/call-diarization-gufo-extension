@@ -92,6 +92,14 @@ request's earlier head:
   the same installer in a Nix build, also built.
 - **CPU test.** `nemotron_transcribe.runner` passed, built in a Gufo source
   tree at the same commit; `tools/models/lock.py --check` passed.
+- **Install by URL.** After the push, commit `c909548` was installed with
+  `gufo extension install <repository>@<commit>` into empty directories
+  (8 s, no compiler warning; Gufo recorded the registry
+  digest of a clean clone), again from a fresh clone with the network
+  unshared, and its CPU test passed from that clone
+  ([artifacts/install-verification-0.1.0.json](artifacts/install-verification-0.1.0.json)).
+  The commit that adds this file was checked the same way; its release notes
+  have the result.
 - **GPU, on the earlier head.** The same steps had first been run on Gufo
   built from the pull request's previous head,
   `6362adcd758635978afb0c5e600fdab2ec37064e`, which differs from
@@ -210,7 +218,5 @@ part of this release.
   in section 2 (11.08% and 11.12% cpWER on the whole recording).
 - `gufo model install nemotron-3.5-transcribe`: the runs used an existing
   copy of the same files (sizes and SHA-256 values as in `models.lock.json`).
-- Install from the pushed Git URL; that is recorded after the push
-  (`install-verification-0.1.0.json`, RELEASING.md step 4).
 - Any GPU run on Gufo at `3758017e` or after gufo-org/gufo#1869 merges
   (section 2); RELEASING.md says what is repeated then.

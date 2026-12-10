@@ -1,0 +1,69 @@
+{
+  "schema": "call_diarization.install-verification.v1",
+  "version": "0.1.0",
+  "commit": "c909548c753abe97f0741cdce5e30061870b73e1",
+  "source": "https://github.com/mecattaf/call-diarization-gufo-extension",
+  "date": "2026-12-10",
+  "gufo": {
+    "source": "gufo-org/gufo#1869 (unreleased), built with Nix as #sdk",
+    "commit": "3758017e71d39a50ad4482646326c917f72013b9",
+    "extension_api": "0.3.83",
+    "build_id": "02422a6df547584c2890b3be36fdac1a23709f9bddc2fa65bdbb5161d8824a03"
+  },
+  "nemo_speech_sdk": "nemo-speech-cpp 0.3.1-gufo-sdk3 (this flake's nemo-speech-cpp output; same store path as the production check)",
+  "paths": "each step ran in fresh directories with HOME set to an empty directory, under the host's runtime-test wrapper without GPU access",
+  "install_by_url": {
+    "command": "CMAKE_PREFIX_PATH=<SDK> gufo extension install https://github.com/mecattaf/call-diarization-gufo-extension@c909548c753abe97f0741cdce5e30061870b73e1 --yes",
+    "rc": 0,
+    "seconds": 8,
+    "compiler_warnings": 0,
+    "last_line": "Installed call_diarization 0.1.0 (https://github.com/mecattaf/call-diarization-gufo-extension@c909548c753abe97f0741cdce5e30061870b73e1)",
+    "module_sha256": "1b1b406c986e700c5eff23d64f5cba2a3365447ca81f0aef33c032f459d07a61",
+    "diagnose_api": "0.3.83",
+    "diagnose_provider": {
+      "id": "nemotron-transcribe",
+      "extension": "call_diarization",
+      "available": true,
+      "reason": ""
+    },
+    "listed": {
+      "version": "0.1.0",
+      "status": "ready",
+      "sourceKind": "git",
+      "source": "https://github.com/mecattaf/call-diarization-gufo-extension",
+      "revision": "c909548c753abe97f0741cdce5e30061870b73e1",
+      "digest": "028bdf116a32b585f170061af544bec8986d7e18e5b85181b9f2d17c95d1576a"
+    }
+  },
+  "clean_clone": {
+    "head": "c909548c753abe97f0741cdce5e30061870b73e1",
+    "changed_files": 0,
+    "registry_digest": "sha256:028bdf116a32b585f170061af544bec8986d7e18e5b85181b9f2d17c95d1576a",
+    "digest_matches_install": true
+  },
+  "install_offline": {
+    "command": "git clone <source> && git checkout --detach <commit>; CMAKE_PREFIX_PATH=<SDK> unshare -rn gufo extension install <clone> --yes",
+    "rc": 0,
+    "seconds": 7,
+    "compiler_warnings": 0,
+    "last_line": "Installed call_diarization 0.1.0 (<release-scratch>/runs/post-push-c909548/clone, sha256 028bdf116a32)",
+    "module_sha256": "07670322a45da49af26b2c7195a277279fd31d745e334b5df74b8c1f266ae5e7",
+    "diagnose_api": "0.3.83",
+    "diagnose_provider": {
+      "id": "nemotron-transcribe",
+      "extension": "call_diarization",
+      "available": true,
+      "reason": ""
+    }
+  },
+  "cpu_test_from_clone": {
+    "command": "nix develop <gufo source at 3758017e>#checks.x86_64-linux.tests; cmake --preset cpu-test -DGUFO_EXTENSION_DIRS=<clone> -DGUFO_EXTENSIONS=call_diarization -DCMAKE_PREFIX_PATH=<SDK>; ctest -L cpu -R ^nemotron_transcribe[.]",
+    "rc": 0,
+    "models_lock_check_passed": true,
+    "warnings_naming_the_extension": 0,
+    "result": "100% tests passed out of 1",
+    "tests": {
+      "nemotron_transcribe.runner": "Passed"
+    }
+  }
+}
