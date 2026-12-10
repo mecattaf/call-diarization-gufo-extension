@@ -3,7 +3,7 @@
   # Gufo with the timed speaker-attributed ASR results of gufo-org/gufo#1869
   # (extension API 0.3.83). Re-pinned to the merged gufo-org/gufo revision
   # in 0.1.1, before the registry entry leaves draft (docs/RELEASING.md).
-  inputs.gufo.url = "github:mecattaf/gufo/6362adcd758635978afb0c5e600fdab2ec37064e";
+  inputs.gufo.url = "github:mecattaf/gufo/3758017e71d39a50ad4482646326c917f72013b9";
   inputs.nixpkgs.follows = "gufo/nixpkgs";
   nixConfig = {
     extra-substituters = [ "https://gufo.cachix.org" ];

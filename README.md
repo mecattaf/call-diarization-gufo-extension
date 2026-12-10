@@ -40,13 +40,18 @@ These are the production check: the provider behind an HTTP client and a
 demand-loading proxy, NVIDIA's IQ4_NL decoder with its F16 encoder, context
 73,728 tokens. Every run verified that the audio encoder and the text decoder
 executed on the GPU, with no CPU fallback. Time is the HTTP request; the
-overlap crop ran first and includes loading the model on demand. This
-release's own build, installed into Gufo built from gufo-org/gufo#1869,
-returned the identical transcript, segments, words and scores when sent the
-overlap crop and then the whole recording on one server, the production
-check's order. Sent the whole recording as a new server's first request, it
-decoded 48 of 2,560 words differently: 11.12% cpWER and 13.76% tcpWER, with
-the same speaker segments and DER ([QUALITY.md](docs/QUALITY.md#2-the-release-build)).
+overlap crop ran first and includes loading the model on demand.
+
+This release's source, installed into Gufo built from gufo-org/gufo#1869 at
+its earlier head `6362adcd`, returned the identical transcript, segments,
+words and scores when sent the overlap crop and then the whole recording on
+one server, the production check's order. Sent the whole recording as a new
+server's first request, it decoded 48 of 2,560 words differently: 11.12%
+cpWER and 13.76% tcpWER, with the same speaker segments and DER
+([QUALITY.md](docs/QUALITY.md#2-the-release-build)). On the pull request's
+current head, `3758017e`, it has been built, installed and CPU-tested but not
+run on the GPU. GPU re-qualification on the merged Gufo release has not been
+run yet.
 
 [docs/QUALITY.md](docs/QUALITY.md) has the full results, the precision
 controls (IQ4_NL against Q8_0 and BF16 decoders), the comparison that chose
@@ -59,7 +64,7 @@ request is in a release (Gufo builds from source here, because the branch is
 not in Gufo's binary cache):
 
 ```sh
-nix profile install github:mecattaf/gufo/6362adcd758635978afb0c5e600fdab2ec37064e#sdk
+nix profile install github:mecattaf/gufo/3758017e71d39a50ad4482646326c917f72013b9#sdk
 ```
 
 Then build the patched NeMo-Speech.cpp SDK ([Build requirements](#build-requirements))
@@ -226,7 +231,11 @@ Known to build:
 
 | Gufo | Commit | API | Date |
 | --- | --- | --- | --- |
-| gufo-org/gufo#1869 (unreleased) | `6362adcd758635978afb0c5e600fdab2ec37064e` | 0.3.83 | 2026-12-10: built with Nix (`#sdk`), installed with `gufo extension install`, tested and served ([QUALITY.md](docs/QUALITY.md)) |
+| gufo-org/gufo#1869 (unreleased) | `3758017e71d39a50ad4482646326c917f72013b9` | 0.3.83 | 2026-12-10: built with Nix (`#sdk`), installed with `gufo extension install`, CPU test passed; not run on the GPU |
+| gufo-org/gufo#1869 (unreleased, earlier head) | `6362adcd758635978afb0c5e600fdab2ec37064e` | 0.3.83 | 2026-12-10: built with Nix (`#sdk`), installed, CPU test passed, served on the GPU ([QUALITY.md](docs/QUALITY.md#2-the-release-build)) |
+
+`3758017e` differs from `6362adcd` only in Gufo's `CMakeLists.txt`, where
+two of the pull request's own tests are now also built on Windows.
 
 ## Tests
 
@@ -240,7 +249,7 @@ of the tested commit, inside its test environment. These are the commands
 that ran for this release ([release-build.json](docs/artifacts/release-build.json)):
 
 ```sh
-nix develop github:mecattaf/gufo/6362adcd758635978afb0c5e600fdab2ec37064e#checks.x86_64-linux.tests
+nix develop github:mecattaf/gufo/3758017e71d39a50ad4482646326c917f72013b9#checks.x86_64-linux.tests
 # then, in that shell, from the Gufo source tree:
 for input in $nativeBuildInputs; do   # the environment's XRT, which Gufo's configure looks for
   [ -d "$input/opt/xilinx/xrt" ] && export XILINX_XRT="$input/opt/xilinx/xrt"

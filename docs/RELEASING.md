@@ -80,9 +80,13 @@ source change; local untracked files alter the tree digest too.
 
 ## 0.1.0 and gufo-org/gufo#1869
 
-0.1.0 was qualified on Gufo built from gufo-org/gufo#1869 at
-`6362adcd758635978afb0c5e600fdab2ec37064e` (extension API 0.3.83). Before
-the registry pull request leaves draft:
+0.1.0 was built, installed and CPU-tested on Gufo built from
+gufo-org/gufo#1869 at `3758017e71d39a50ad4482646326c917f72013b9` (extension
+API 0.3.83). Its GPU check ran on the pull request's earlier head,
+`6362adcd758635978afb0c5e600fdab2ec37064e`, which differs only in Gufo's
+`CMakeLists.txt` (QUALITY.md section 2). **GPU re-qualification on the
+merged Gufo release has not been run yet.** Before the registry pull request
+leaves draft:
 
 1. wait for #1869 to merge and for a Gufo release that carries it; note its
    extension API revision (the count of change records can move it from
@@ -91,5 +95,7 @@ the registry pull request leaves draft:
    gufo-org/gufo revision, and update README "Status", "Install" and "Gufo
    compatibility". This is a source change even when the number stays
    0.3.83, so it is a patch release (0.1.1), not an edit of 0.1.0;
-3. repeat steps 3 to 7 above for 0.1.1 against that Gufo release, point the
-   draft registry entry at 0.1.1, and only then mark the pull request ready.
+3. repeat steps 3 to 7 above for 0.1.1 against that Gufo release,
+   including the GPU re-qualification in step 3 (serve, score and compare
+   with the production check), point the draft registry entry at 0.1.1, and
+   only then mark the pull request ready.

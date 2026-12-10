@@ -10,15 +10,18 @@ replaced by placeholders such as `<bench>` and `<models>`.
 In short: on the whole AMI ES2004a meeting, the provider found the four
 speakers with a 21.47% zero-collar DER and an 11.08% speaker-attributed word
 error rate (cpWER), in 78 s for 17.5 minutes of audio. On the IS1009a holdout,
-which was not used for any choice, it scored 24.62% and 21.51%. The release
-build, installed with `gufo extension install` into Gufo built from
-gufo-org/gufo#1869, returned the same transcript, segments, words, speakers
-and scores as the production check when sent the same requests in the same
-order; sent as a new server's first request, the whole recording decoded 48 of
-its 2,560 words differently, with the same speaker segments (section 2).
-IQ4_NL was kept over Q8_0 and BF16 decoders, which did not improve both
-fixtures (section 3). Microsoft's VibeVoice-ASR, measured the same way, was
-worse on every fixture and 3.7 to 5.7 times slower (section 4).
+which was not used for any choice, it scored 24.62% and 21.51%. This release,
+installed with `gufo extension install` into Gufo built from
+gufo-org/gufo#1869 at its earlier head `6362adcd`, returned the same
+transcript, segments, words, speakers and scores as the production check when
+sent the same requests in the same order; sent as a new server's first
+request, the whole recording decoded 48 of its 2,560 words differently, with
+the same speaker segments. On the pull request's current head, `3758017e`, it
+was built, installed and CPU-tested; GPU re-qualification on the merged Gufo
+release has not been run yet (section 2). IQ4_NL was kept over Q8_0 and BF16
+decoders, which did not improve both fixtures (section 3). Microsoft's
+VibeVoice-ASR, measured the same way, was worse on every fixture and 3.7 to
+5.7 times slower (section 4).
 
 ## 1. Production check
 
@@ -71,25 +74,32 @@ fallback.
 [artifacts/release-gpu-check.json](artifacts/release-gpu-check.json),
 [artifacts/release-build.json](artifacts/release-build.json)
 
-This release tree was installed the way a user installs it, and served:
+This release tree was built and installed the way a user installs it, on
+the current head of gufo-org/gufo#1869, and served on the GPU from the pull
+request's earlier head:
 
 - **Host.** Gufo built from gufo-org/gufo#1869 at
-  `6362adcd758635978afb0c5e600fdab2ec37064e` with Nix (`#sdk`, the
+  `3758017e71d39a50ad4482646326c917f72013b9` with Nix (`#sdk`, the
   documented module toolchain), reporting extension API 0.3.83.
 - **SDK.** `nix build .#nemo-speech-cpp` gave the same store path as the
   SDK of the production check: the same NeMo-Speech.cpp commit, patch and
   build.
 - **Install.** `CMAKE_PREFIX_PATH=<SDK> gufo extension install <tree> --yes`
   into empty stores, three times: with the Nix SDK, with an SDK built by the
-  README's non-Nix commands, and with the network unshared. Each took 6 to
-  7 s, with no compiler warning, and `gufo diagnose` listed
-  `nemotron-transcribe` as available. The flake's `default` output, which
-  runs the same installer in a Nix build, also built.
+  README's non-Nix commands, and with the network unshared. Each took 6 to 7
+  s, with no compiler warning, and `gufo diagnose` listed
+  `nemotron-transcribe` as available. The flake's `default` output, which runs
+  the same installer in a Nix build, also built.
 - **CPU test.** `nemotron_transcribe.runner` passed, built in a Gufo source
   tree at the same commit; `tools/models/lock.py --check` passed.
-- **GPU.** The installed module was served from that host on a private
-  loopback port, with the same weights, context and server options as
-  production. The overlap crop and the whole ES2004a recording were sent
+- **GPU, on the earlier head.** The same steps had first been run on Gufo
+  built from the pull request's previous head,
+  `6362adcd758635978afb0c5e600fdab2ec37064e`, which differs from
+  `3758017e` only in Gufo's `CMakeLists.txt` (two of the pull request's own
+  tests are now also built on Windows). The module installed there, from
+  source files identical to this release's, was served from that host on a
+  private loopback port, with the same weights, context and server options
+  as production. The overlap crop and the whole ES2004a recording were sent
   through the same client request function with the same default prompt
   (checked by SHA-256), language and output budget.
 
@@ -122,6 +132,13 @@ production exactly, and the request fields and prompt were checked equal to
 production's. One possible cause is that NeMo-Speech.cpp reuses its cached
 prompt prefix after the first request, computing that prefix differently; this
 was not tested.
+
+**Not run yet: GPU re-qualification on the merged Gufo release.** The module
+built on `3758017e` has not been run on the GPU, and no Gufo release
+carries gufo-org/gufo#1869 yet. Serving this release from the merged Gufo
+release and comparing it with the production check, as above, is a pending
+step before the extension's registry entry leaves draft
+([RELEASING.md](RELEASING.md)).
 
 ## 3. Decoder and encoder precision
 
@@ -195,5 +212,5 @@ part of this release.
   copy of the same files (sizes and SHA-256 values as in `models.lock.json`).
 - Install from the pushed Git URL; that is recorded after the push
   (`install-verification-0.1.0.json`, RELEASING.md step 4).
-- Any GPU run on Gufo after gufo-org/gufo#1869 merges; RELEASING.md says
-  what is repeated then.
+- Any GPU run on Gufo at `3758017e` or after gufo-org/gufo#1869 merges
+  (section 2); RELEASING.md says what is repeated then.

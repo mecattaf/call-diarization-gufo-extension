@@ -2,14 +2,25 @@
   "schema": "call_diarization.release-build.v1",
   "version": "0.1.0",
   "date": "2026-12-10",
-  "tree": "installs and the CPU test ran from the release working tree before its commit; the files the module and test builds read are listed with their SHA-256 and are identical in the commit (README, docs and artifacts changed after)",
+  "tree": "installs and the CPU test ran from the release tree's local commit before its final amend; the files the module and test builds read are listed with their SHA-256 and are identical in the release commit (README, docs and artifacts changed after)",
+  "build_inputs_sha256": {
+    "extension.cmake": "0d3a7845c0c13a12ca0ef3caf3d3ba13e23368549632bed4c2a18e460eac53a0",
+    "extension.json": "2a31acf67af3f78049620f06758a05a5ee6895b70e95c4e9a35662117dbbe346",
+    "models.lock.json": "b9110b1e85f050d03410a67d29b29e7af8a5fc1b7b9e5f5b854140f37665a308",
+    "src/provider.cpp": "7355d157bdef6a51d174bea5e97a9b0814b6bf280f65ea96a6b9ed519877df6f",
+    "src/runner.cpp": "119c702050bd98d75717750942cf7213bb567efb2f2aa47c14f78e9bd695a518",
+    "src/runner.hpp": "974ffd6201b2bf23cad950af36467a1901f6557e44a96fd84152ab3d545f23d5",
+    "tests/fake_sdk.cpp": "b07118b7f0fe3b7a83c0431563a1e21ac5d2f539edbf05d294ade9903e8a7799",
+    "tests/fake_sdk.hpp": "6d25fbdc49b3d46a52f8718fa5e9c7741a76f462a92d474c3e9efbcb5323599e",
+    "tests/runner_test.cpp": "8b600bcc0b2912b2fd11ec8aee369436fc72e01839e233fd6af5b3a337174ed6"
+  },
   "paths": "<release-scratch> is the release scratch directory on the qualification host; each install used fresh HOME and GUFO_EXTENSIONS_DIR directories under the host runtime-test wrapper, without GPU access",
   "gufo_host": {
-    "source": "github:mecattaf/gufo/6362adcd758635978afb0c5e600fdab2ec37064e#sdk (gufo-org/gufo#1869)",
-    "commit": "6362adcd758635978afb0c5e600fdab2ec37064e",
-    "how": "nix build --accept-flake-config github:mecattaf/gufo/6362adcd758635978afb0c5e600fdab2ec37064e#sdk",
-    "package": "/nix/store/77z32k1wlk1vkjhsc3bqi74c2ygmfbil-gufo-sdk-0-unstable-6362adc",
-    "version_line": "gufo version development (6362adc)",
+    "source": "github:mecattaf/gufo/3758017e71d39a50ad4482646326c917f72013b9#sdk (gufo-org/gufo#1869)",
+    "commit": "3758017e71d39a50ad4482646326c917f72013b9",
+    "how": "nix build --accept-flake-config github:mecattaf/gufo/3758017e71d39a50ad4482646326c917f72013b9#sdk",
+    "package": "/nix/store/4d7jnrbiqhh6ivhv61ihy92y7r1k92ys-gufo-sdk-0-unstable-3758017",
+    "version_line": "gufo version development (3758017)",
     "extension_api": "0.3.83",
     "selection": "discovery (the default package, all official extensions built in)"
   },
@@ -19,7 +30,7 @@
     "how": "nix build .#nemo-speech-cpp (evaluates to the store path above)"
   },
   "manual_sdk_build": {
-    "commands": "README Build requirements, run as written in a nix-shell providing only the toolchain and libraries",
+    "commands": "README Build requirements, run as written in a nix-shell providing only the toolchain and libraries; independent of the Gufo commit, built once",
     "toolchain": "g++ (GCC) 16.2.0; cmake version 4.4.4; 1.13.2",
     "llama_cpp_submodule": "bd4f514db14d87fded667787a7a963bfbaa98e89",
     "abi_define_present": true,
@@ -32,8 +43,8 @@
       "rc": 0,
       "seconds": 7,
       "compiler_warnings": 0,
-      "last_line": "Installed call_diarization 0.1.0 (<release-scratch>/tree, sha256 f88830c25293)",
-      "module_sha256": "56aa1cf0136ebe1e57bd8cb12534042b70b9439a67f478bbc4576208ba52b937",
+      "last_line": "Installed call_diarization 0.1.0 (<release-scratch>/c1, sha256 ed3ab3b8ddef)",
+      "module_sha256": "3494797b0e176bfbb0e7b9e91974295013fe0203e60ace5056588fe94032f99c",
       "module_links": [
         "libnemo_speech_asr_c.so.3 => /nix/store/gavmmi8a94jr3g52aj1731lzqgpahvra-nemo-speech-cpp-0.3.1-gufo-sdk3/lib/libnemo_speech_asr_c.so.3",
         "libnemo_speech_speechlm.so => /nix/store/gavmmi8a94jr3g52aj1731lzqgpahvra-nemo-speech-cpp-0.3.1-gufo-sdk3/lib/libnemo_speech_speechlm.so",
@@ -43,7 +54,7 @@
         "version": "0.1.0",
         "status": "ready",
         "sourceKind": "path",
-        "digest": "f88830c25293eb9e72afbbad032dc96fe7bf80d4d8884614fe929baee5ffb25f"
+        "digest": "ed3ab3b8ddefa5c002fad590f234fa593efb38e8b8a8fe8a7a5949f2ad586ab0"
       },
       "build_id": "02422a6df547584c2890b3be36fdac1a23709f9bddc2fa65bdbb5161d8824a03",
       "diagnose_api": "0.3.83",
@@ -58,10 +69,10 @@
     "manual_sdk": {
       "command": "CMAKE_PREFIX_PATH=<manual SDK prefix> gufo extension install <tree> --yes",
       "rc": 0,
-      "seconds": 7,
+      "seconds": 6,
       "compiler_warnings": 0,
-      "last_line": "Installed call_diarization 0.1.0 (<release-scratch>/tree, sha256 f88830c25293)",
-      "module_sha256": "69037a8ba8449dc2f73c48da7509d03895fdcdc5bd714d1c1623dac3e2edfebe",
+      "last_line": "Installed call_diarization 0.1.0 (<release-scratch>/c1, sha256 ed3ab3b8ddef)",
+      "module_sha256": "4be02dd2939206b68b2ec7eef8e8a752ff328f97f99601a7571ca1686ff955fc",
       "module_links": [
         "libnemo_speech_asr_c.so.3 => <release-scratch>/sdk-manual/prefix/lib/libnemo_speech_asr_c.so.3",
         "libnemo_speech_speechlm.so => <release-scratch>/sdk-manual/prefix/lib/libnemo_speech_speechlm.so",
@@ -71,7 +82,7 @@
         "version": "0.1.0",
         "status": "ready",
         "sourceKind": "path",
-        "digest": "f88830c25293eb9e72afbbad032dc96fe7bf80d4d8884614fe929baee5ffb25f"
+        "digest": "ed3ab3b8ddefa5c002fad590f234fa593efb38e8b8a8fe8a7a5949f2ad586ab0"
       },
       "build_id": "02422a6df547584c2890b3be36fdac1a23709f9bddc2fa65bdbb5161d8824a03",
       "diagnose_api": "0.3.83",
@@ -88,8 +99,8 @@
       "rc": 0,
       "seconds": 6,
       "compiler_warnings": 0,
-      "last_line": "Installed call_diarization 0.1.0 (<release-scratch>/tree, sha256 f88830c25293)",
-      "module_sha256": "bd9221fd192278ee83ac3d6da7f1b96d5c28aa20e62e00e11c3e173c8451827d",
+      "last_line": "Installed call_diarization 0.1.0 (<release-scratch>/c1, sha256 ed3ab3b8ddef)",
+      "module_sha256": "66d9c1fcdaa8bdb64cde37b15a6bfe3c2ae1c64620d5466172d19eb63b84cb82",
       "module_links": [
         "libnemo_speech_asr_c.so.3 => /nix/store/gavmmi8a94jr3g52aj1731lzqgpahvra-nemo-speech-cpp-0.3.1-gufo-sdk3/lib/libnemo_speech_asr_c.so.3",
         "libnemo_speech_speechlm.so => /nix/store/gavmmi8a94jr3g52aj1731lzqgpahvra-nemo-speech-cpp-0.3.1-gufo-sdk3/lib/libnemo_speech_speechlm.so",
@@ -99,7 +110,7 @@
         "version": "0.1.0",
         "status": "ready",
         "sourceKind": "path",
-        "digest": "f88830c25293eb9e72afbbad032dc96fe7bf80d4d8884614fe929baee5ffb25f"
+        "digest": "ed3ab3b8ddefa5c002fad590f234fa593efb38e8b8a8fe8a7a5949f2ad586ab0"
       },
       "build_id": "02422a6df547584c2890b3be36fdac1a23709f9bddc2fa65bdbb5161d8824a03",
       "diagnose_api": "0.3.83",
@@ -114,14 +125,14 @@
   },
   "module_bytes_note": "module SHA-256 values differ between installs because the build embeds its staging path; each install was a fresh build",
   "flake_default": {
-    "command": "nix build .#default",
+    "command": "nix build .#default (flake input gufo pinned to the commit above)",
     "rc": 0,
-    "installed_line": "Installed call_diarization 0.1.0 (/nix/store/0hysq0zv9dlmi2vlq8lp8bmhp0nfvwc0-source, sha256 f88830c25293)"
+    "output_name": "3crdq08qav7642l3ah1x84k5ycy6h9gf-gufo-call-diarization-0.1.0-ecbcec50162c"
   },
   "cpu_test": {
-    "environment": "nix develop <gufo source at 6362adcd>#checks.x86_64-linux.tests; cmake --preset cpu-test -DGUFO_EXTENSION_DIRS=<tree> -DGUFO_EXTENSIONS=call_diarization -DCMAKE_PREFIX_PATH=<nix SDK>",
+    "environment": "nix develop <gufo source at 3758017e>#checks.x86_64-linux.tests; cmake --preset cpu-test -DGUFO_EXTENSION_DIRS=<tree> -DGUFO_EXTENSIONS=call_diarization -DCMAKE_PREFIX_PATH=<nix SDK>",
     "toolchain": "g++ (GCC) 16.2.0; cmake version 4.4.4",
-    "models_lock_check": "tools/models/lock.py --check <tree>: rc 0",
+    "models_lock_check_passed": true,
     "warnings_naming_the_extension": 0,
     "ctest": "ctest -L cpu -R ^nemotron_transcribe[.]",
     "result": "100% tests passed out of 1",
@@ -129,15 +140,90 @@
       "nemotron_transcribe.runner": "Passed"
     }
   },
-  "build_inputs_sha256": {
-    "extension.cmake": "0d3a7845c0c13a12ca0ef3caf3d3ba13e23368549632bed4c2a18e460eac53a0",
-    "extension.json": "2a31acf67af3f78049620f06758a05a5ee6895b70e95c4e9a35662117dbbe346",
-    "models.lock.json": "b9110b1e85f050d03410a67d29b29e7af8a5fc1b7b9e5f5b854140f37665a308",
-    "src/provider.cpp": "7355d157bdef6a51d174bea5e97a9b0814b6bf280f65ea96a6b9ed519877df6f",
-    "src/runner.cpp": "119c702050bd98d75717750942cf7213bb567efb2f2aa47c14f78e9bd695a518",
-    "src/runner.hpp": "974ffd6201b2bf23cad950af36467a1901f6557e44a96fd84152ab3d545f23d5",
-    "tests/fake_sdk.cpp": "b07118b7f0fe3b7a83c0431563a1e21ac5d2f539edbf05d294ade9903e8a7799",
-    "tests/fake_sdk.hpp": "6d25fbdc49b3d46a52f8718fa5e9c7741a76f462a92d474c3e9efbcb5323599e",
-    "tests/runner_test.cpp": "8b600bcc0b2912b2fd11ec8aee369436fc72e01839e233fd6af5b3a337174ed6"
+  "earlier_host_6362adcd": {
+    "why": "The release tree was first built, installed and CPU-tested on Gufo at gufo-org/gufo#1869's previous head, 6362adcd, and the GPU check (release-gpu-check.json) served the module of installs.nix_sdk below. 3758017e differs from 6362adcd only in Gufo's CMakeLists.txt (two of #1869's tests also built on Windows). The extension's build inputs were the same files (build_inputs_sha256).",
+    "gufo_host": {
+      "source": "github:mecattaf/gufo/6362adcd758635978afb0c5e600fdab2ec37064e#sdk (gufo-org/gufo#1869)",
+      "commit": "6362adcd758635978afb0c5e600fdab2ec37064e",
+      "how": "nix build --accept-flake-config github:mecattaf/gufo/6362adcd758635978afb0c5e600fdab2ec37064e#sdk",
+      "package": "/nix/store/77z32k1wlk1vkjhsc3bqi74c2ygmfbil-gufo-sdk-0-unstable-6362adc",
+      "version_line": "gufo version development (6362adc)",
+      "extension_api": "0.3.83",
+      "selection": "discovery (the default package, all official extensions built in)"
+    },
+    "build_inputs_sha256_equal": true,
+    "installs": {
+      "nix_sdk": {
+        "command": "CMAKE_PREFIX_PATH=<nix SDK> gufo extension install <tree> --yes",
+        "rc": 0,
+        "seconds": 7,
+        "compiler_warnings": 0,
+        "module_sha256": "56aa1cf0136ebe1e57bd8cb12534042b70b9439a67f478bbc4576208ba52b937",
+        "listed": {
+          "version": "0.1.0",
+          "status": "ready",
+          "sourceKind": "path",
+          "digest": "f88830c25293eb9e72afbbad032dc96fe7bf80d4d8884614fe929baee5ffb25f"
+        },
+        "diagnose_api": "0.3.83",
+        "diagnose_provider": {
+          "id": "nemotron-transcribe",
+          "extension": "call_diarization",
+          "available": true,
+          "reason": ""
+        }
+      },
+      "manual_sdk": {
+        "command": "CMAKE_PREFIX_PATH=<manual SDK prefix> gufo extension install <tree> --yes",
+        "rc": 0,
+        "seconds": 7,
+        "compiler_warnings": 0,
+        "module_sha256": "69037a8ba8449dc2f73c48da7509d03895fdcdc5bd714d1c1623dac3e2edfebe",
+        "listed": {
+          "version": "0.1.0",
+          "status": "ready",
+          "sourceKind": "path",
+          "digest": "f88830c25293eb9e72afbbad032dc96fe7bf80d4d8884614fe929baee5ffb25f"
+        },
+        "diagnose_api": "0.3.83",
+        "diagnose_provider": {
+          "id": "nemotron-transcribe",
+          "extension": "call_diarization",
+          "available": true,
+          "reason": ""
+        }
+      },
+      "offline": {
+        "command": "CMAKE_PREFIX_PATH=<nix SDK> unshare -rn gufo extension install <tree> --yes",
+        "rc": 0,
+        "seconds": 6,
+        "compiler_warnings": 0,
+        "module_sha256": "bd9221fd192278ee83ac3d6da7f1b96d5c28aa20e62e00e11c3e173c8451827d",
+        "listed": {
+          "version": "0.1.0",
+          "status": "ready",
+          "sourceKind": "path",
+          "digest": "f88830c25293eb9e72afbbad032dc96fe7bf80d4d8884614fe929baee5ffb25f"
+        },
+        "diagnose_api": "0.3.83",
+        "diagnose_provider": {
+          "id": "nemotron-transcribe",
+          "extension": "call_diarization",
+          "available": true,
+          "reason": ""
+        }
+      }
+    },
+    "cpu_test": {
+      "environment": "nix develop <gufo source at 6362adcd>#checks.x86_64-linux.tests; cmake --preset cpu-test -DGUFO_EXTENSION_DIRS=<tree> -DGUFO_EXTENSIONS=call_diarization -DCMAKE_PREFIX_PATH=<nix SDK>",
+      "warnings_naming_the_extension": 0,
+      "result": "100% tests passed out of 1",
+      "tests": {
+        "nemotron_transcribe.runner": "Passed"
+      }
+    },
+    "flake_default": {
+      "rc": 0
+    }
   }
 }
