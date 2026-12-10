@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "models": {
+    "nemotron-3.5-transcribe": {
+      "weights": {
+        "source": {
+          "hf": "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-GGUF",
+          "revision": "6a0b4021f8a4d09d2cbc48ef27193564b0c21510"
+        },
+        "include": [
+          "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-IQ4_NL.gguf",
+          "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-Encoder-F16.gguf",
+          "LICENSE",
+          "README.md"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "LICENSE",
+            "size": 2694,
+            "sha256": "18c3a96fd1ee779263aa9210e3d962d5899511890254f3f3efd70ece81d89866"
+          },
+          {
+            "path": "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-Encoder-F16.gguf",
+            "size": 1670410080,
+            "sha256": "98b97e3b591a268229762fed39b7cbb26a322aa89a15f0bbee49d340bbdf6fe1"
+          },
+          {
+            "path": "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-IQ4_NL.gguf",
+            "size": 20352805856,
+            "sha256": "001bea92194596abe971528cf903efe2970f766ac809e4b46381d8567e2dfa30"
+          },
+          {
+            "path": "README.md",
+            "size": 12856,
+            "sha256": "04902eeb3f90434033aca1b07e0023bc829e74f252b095faf436927d39624e2d"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,777 @@
+{
+  "schema": "call_diarization.production-check.v1",
+  "description": "Production check of nemotron-transcribe on the deployed qualification host: the deployed call-diarize 2.0.0 client, its default prompt, through the deployed llama-swap route to the deployed Gufo (0.41.0 with the then-local typed ASR result patch, API 0.3.78 local) and this provider; IQ4_NL decoder, F16 encoder, context 73728. Scored with streaming-bench-prep-r1/score.py.",
+  "date": "2026-12-10",
+  "runs": {
+    "ami-es2004a-whole": {
+      "receipt": {
+        "kind": "production deployed client + llama-swap :8731",
+        "model": "nemotron-3.5-transcribe",
+        "fixture": "whole",
+        "audio_sha256": "3e2560b19bee6952c7c7ce041b0f1ea8a7ea9468044c4eea79d2a2c67e24ab0f",
+        "duration": 1049.3546875,
+        "client": "/nix/store/7vy3798cl8d4kwc0b5p7anlqyag4crqy-call-diarize-2.0.0/bin/call-diarize",
+        "client_sha256": "66120214fb7711f3d5a6ba35041a39ee72becc268565cd8d464ae3956cca2a06",
+        "current_system": "/nix/store/84n97prvq9p7pfq0fszkpyb80w3hp48l-nixos-system-<host>-26.11.20260723.e2587ca",
+        "running_before": {
+          "running": [
+            {
+              "model": "nemotron-3.5-transcribe",
+              "state": "ready",
+              "cmd": "/nix/store/9qqnrqi04i514spcdsg15paz24k4gnf2-gufo-demand-nemotron-speech 18733",
+              "proxy": "http://localhost:18733",
+              "ttl": 120,
+              "name": "",
+              "description": ""
+            }
+          ]
+        },
+        "client_argv": [
+          "<user-profile>/bin/call-diarize",
+          "runs/prod-nvidia-whole-r1/call"
+        ],
+        "wall_seconds": 77.80910426401533,
+        "producer_exit_code": 0,
+        "running_after": {
+          "running": [
+            {
+              "model": "nemotron-3.5-transcribe",
+              "state": "ready",
+              "cmd": "/nix/store/9qqnrqi04i514spcdsg15paz24k4gnf2-gufo-demand-nemotron-speech 18733",
+              "proxy": "http://localhost:18733",
+              "ttl": 120,
+              "name": "",
+              "description": ""
+            }
+          ]
+        },
+        "new_tmp_entries": [],
+        "qualified": true,
+        "canonical": true,
+        "review_reasons": [],
+        "configured_revision": "/nix/store/c95rdksa6d78wv36sm9808x7q2k4n1f2-gufo-call-diarization-0-unstable-06aea4c-call-diarization-bd345c0944bc-nonpu-f0f2d9fb9e3d|https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-GGUF@6a0b4021f8a4d09d2cbc48ef27193564b0c21510",
+        "prompt": "English-language business call. Preserve personal names, organization names, acronyms, and technical vocabulary exactly as spoken.",
+        "http_seconds": 77.65390719799325,
+        "inference_provenance": {
+          "source": "nemo-speech.cpp:abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8:strict-scheduled-ops-v1",
+          "audio_encoder": {
+            "backend": "vulkan",
+            "device_type": "gpu",
+            "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+            "execution_verified": true,
+            "cpu_fallback": false
+          },
+          "text_decoder": {
+            "backend": "vulkan",
+            "device_type": "gpu",
+            "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+            "execution_verified": true,
+            "cpu_fallback": false
+          }
+        },
+        "generated_tokens": 3658,
+        "unattributed_segments": [],
+        "summary": {
+          "model": "nemotron-3.5-transcribe",
+          "fixture": "whole",
+          "exit": 0,
+          "qualified": true,
+          "speakers": 4,
+          "der": [
+            0.2147363633410223,
+            0.13742542035798314
+          ],
+          "cpwer": 0.11081794195250659,
+          "tcpwer": 0.13795702977761026,
+          "unattributed": 0,
+          "tokens": 3658,
+          "http_seconds": 77.65390719799325,
+          "wall_seconds": 77.80910426401533,
+          "gpu": {
+            "source": "nemo-speech.cpp:abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8:strict-scheduled-ops-v1",
+            "audio_encoder": {
+              "backend": "vulkan",
+              "device_type": "gpu",
+              "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+              "execution_verified": true,
+              "cpu_fallback": false
+            },
+            "text_decoder": {
+              "backend": "vulkan",
+              "device_type": "gpu",
+              "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+              "execution_verified": true,
+              "cpu_fallback": false
+            }
+          },
+          "new_tmp_entries": []
+        }
+      },
+      "score": {
+        "audio_duration_seconds": 1049.3546875,
+        "complete": true,
+        "covered_until_seconds": 1049.3546875,
+        "fixture_id": "ami-es2004a-whole",
+        "hypothesis_speaker_count": 4,
+        "input_coverage_fraction": 1.0,
+        "input_sha256_verified": true,
+        "metric_versions": {
+          "meeteval": "0.4.3",
+          "numpy": "2.5.5",
+          "pyannote.core": "6.1.0",
+          "pyannote.metrics": "4.3.0",
+          "scipy": "1.18.1"
+        },
+        "model": "gufo-production:nemotron-3.5-transcribe",
+        "permutation_scope": "one mapping per entire fixture; no chunk reassignment",
+        "point_word_timestamps": 2,
+        "protocols": [
+          {
+            "collar_half_width_seconds": 0.0,
+            "der": {
+              "confusion": 8.23000000000005,
+              "correct": 780.113999999999,
+              "diarization error rate": 0.2147363633410223,
+              "false alarm": 54.97799999999903,
+              "missed detection": 135.08600000000126,
+              "total": 923.4300000000004
+            },
+            "jer": 0.23449649025806596,
+            "mapping": {
+              "slot:0": "FEE013",
+              "slot:1": "MEO015",
+              "slot:2": "FEE016",
+              "slot:3": "MEE014"
+            },
+            "overlap_included": true,
+            "pyannote_collar_seconds": 0.0
+          },
+          {
+            "collar_half_width_seconds": 0.25,
+            "der": {
+              "confusion": 0.4710000000000605,
+              "correct": 574.6539999999992,
+              "diarization error rate": 0.13742542035798314,
+              "false alarm": 2.146000000000104,
+              "missed detection": 88.59500000000035,
+              "total": 663.7199999999997
+            },
+            "jer": 0.1602209993741777,
+            "mapping": {
+              "slot:0": "FEE013",
+              "slot:1": "MEO015",
+              "slot:2": "FEE016",
+              "slot:3": "MEE014"
+            },
+            "overlap_included": true,
+            "pyannote_collar_seconds": 0.5
+          }
+        ],
+        "receipts": {
+          "hypothesis_sha256": "9c54d43425cffa3bd232b2a4770402400b72483f1063613c49a361e525e22641",
+          "reference_sha256": "bbf6fba564a298197c82bbed34cbe874617289ff5c772eb03df809c5f76a094d",
+          "scorer_sha256": "beb01ef45ce6d446cb4b589965f81b0081579c4e7c8ae6538c5ba70bd8c8e57d"
+        },
+        "reference_protocol": "AMI manual annotations 1.6.2; pyannote words-only RTTM; whole-audio UEM",
+        "reference_speaker_count": 4,
+        "schema_version": 1,
+        "speaker_count_absolute_error": 0,
+        "status": "complete",
+        "timing_kind": "native",
+        "word_metrics": {
+          "cpwer": {
+            "assignment": [
+              [
+                "MEO015",
+                "slot:1"
+              ],
+              [
+                "FEE013",
+                "slot:0"
+              ],
+              [
+                "FEE016",
+                "slot:2"
+              ],
+              [
+                "MEE014",
+                "slot:3"
+              ]
+            ],
+            "deletions": 114,
+            "error_rate": 0.11081794195250659,
+            "errors": 294,
+            "falarm_speaker": 0,
+            "hypothesis_self_overlap": {
+              "overlap_rate": 0.0,
+              "overlap_time": 0,
+              "total_time": 4188.3
+            },
+            "insertions": 21,
+            "length": 2653,
+            "missed_speaker": 0,
+            "reference_self_overlap": {
+              "overlap_rate": 0.0,
+              "overlap_time": 0,
+              "total_time": 4189.33
+            },
+            "scored_speaker": 4,
+            "substitutions": 159
+          },
+          "tcpwer": {
+            "assignment": [
+              [
+                "MEO015",
+                "slot:1"
+              ],
+              [
+                "FEE013",
+                "slot:0"
+              ],
+              [
+                "FEE016",
+                "slot:2"
+              ],
+              [
+                "MEE014",
+                "slot:3"
+              ]
+            ],
+            "deletions": 156,
+            "error_rate": 0.13795702977761026,
+            "errors": 366,
+            "falarm_speaker": 0,
+            "hypothesis_self_overlap": {
+              "overlap_rate": 0.0,
+              "overlap_time": 0,
+              "total_time": 4188.3
+            },
+            "insertions": 63,
+            "length": 2653,
+            "missed_speaker": 0,
+            "reference_self_overlap": {
+              "overlap_rate": 0.0,
+              "overlap_time": 0,
+              "total_time": 4189.33
+            },
+            "scored_speaker": 4,
+            "substitutions": 147
+          },
+          "tcpwer_collar_seconds": 5.0,
+          "text_normalization": "lowercase; ASCII alphanumeric and internal apostrophes",
+          "word_timing_kind": "forced_alignment"
+        }
+      }
+    },
+    "ami-is1009a-heldout": {
+      "receipt": {
+        "kind": "production deployed client + llama-swap :8731",
+        "model": "nemotron-3.5-transcribe",
+        "fixture": "heldout",
+        "audio_sha256": "60f57701505cc0866785fa49393e22ff267e10c31ae348ab9ffba614e21b236b",
+        "duration": 600.0,
+        "client": "/nix/store/7vy3798cl8d4kwc0b5p7anlqyag4crqy-call-diarize-2.0.0/bin/call-diarize",
+        "client_sha256": "66120214fb7711f3d5a6ba35041a39ee72becc268565cd8d464ae3956cca2a06",
+        "current_system": "/nix/store/84n97prvq9p7pfq0fszkpyb80w3hp48l-nixos-system-<host>-26.11.20260723.e2587ca",
+        "running_before": {
+          "running": [
+            {
+              "model": "nemotron-3.5-transcribe",
+              "state": "ready",
+              "cmd": "/nix/store/9qqnrqi04i514spcdsg15paz24k4gnf2-gufo-demand-nemotron-speech 18733",
+              "proxy": "http://localhost:18733",
+              "ttl": 120,
+              "name": "",
+              "description": ""
+            }
+          ]
+        },
+        "client_argv": [
+          "<user-profile>/bin/call-diarize",
+          "runs/prod-nvidia-heldout-r1/call"
+        ],
+        "wall_seconds": 39.583653272129595,
+        "producer_exit_code": 0,
+        "running_after": {
+          "running": [
+            {
+              "model": "nemotron-3.5-transcribe",
+              "state": "ready",
+              "cmd": "/nix/store/9qqnrqi04i514spcdsg15paz24k4gnf2-gufo-demand-nemotron-speech 18733",
+              "proxy": "http://localhost:18733",
+              "ttl": 120,
+              "name": "",
+              "description": ""
+            }
+          ]
+        },
+        "new_tmp_entries": [],
+        "qualified": true,
+        "canonical": true,
+        "review_reasons": [],
+        "configured_revision": "/nix/store/c95rdksa6d78wv36sm9808x7q2k4n1f2-gufo-call-diarization-0-unstable-06aea4c-call-diarization-bd345c0944bc-nonpu-f0f2d9fb9e3d|https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-GGUF@6a0b4021f8a4d09d2cbc48ef27193564b0c21510",
+        "prompt": "English-language business call. Preserve personal names, organization names, acronyms, and technical vocabulary exactly as spoken.",
+        "http_seconds": 39.46539283590391,
+        "inference_provenance": {
+          "source": "nemo-speech.cpp:abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8:strict-scheduled-ops-v1",
+          "audio_encoder": {
+            "backend": "vulkan",
+            "device_type": "gpu",
+            "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+            "execution_verified": true,
+            "cpu_fallback": false
+          },
+          "text_decoder": {
+            "backend": "vulkan",
+            "device_type": "gpu",
+            "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+            "execution_verified": true,
+            "cpu_fallback": false
+          }
+        },
+        "generated_tokens": 1835,
+        "unattributed_segments": [],
+        "summary": {
+          "model": "nemotron-3.5-transcribe",
+          "fixture": "heldout",
+          "exit": 0,
+          "qualified": true,
+          "speakers": 4,
+          "der": [
+            0.24615192974442882,
+            0.16404036429053243
+          ],
+          "cpwer": 0.21513353115727002,
+          "tcpwer": 0.25,
+          "unattributed": 0,
+          "tokens": 1835,
+          "http_seconds": 39.46539283590391,
+          "wall_seconds": 39.583653272129595,
+          "gpu": {
+            "source": "nemo-speech.cpp:abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8:strict-scheduled-ops-v1",
+            "audio_encoder": {
+              "backend": "vulkan",
+              "device_type": "gpu",
+              "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+              "execution_verified": true,
+              "cpu_fallback": false
+            },
+            "text_decoder": {
+              "backend": "vulkan",
+              "device_type": "gpu",
+              "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+              "execution_verified": true,
+              "cpu_fallback": false
+            }
+          },
+          "new_tmp_entries": []
+        }
+      },
+      "score": {
+        "audio_duration_seconds": 600.0,
+        "complete": true,
+        "covered_until_seconds": 600.0,
+        "fixture_id": "ami-is1009a-heldout",
+        "hypothesis_speaker_count": 4,
+        "input_coverage_fraction": 1.0,
+        "input_sha256_verified": true,
+        "metric_versions": {
+          "meeteval": "0.4.3",
+          "numpy": "2.5.5",
+          "pyannote.core": "6.1.0",
+          "pyannote.metrics": "4.3.0",
+          "scipy": "1.18.1"
+        },
+        "model": "gufo-production:nemotron-3.5-transcribe",
+        "permutation_scope": "one mapping per entire fixture; no chunk reassignment",
+        "point_word_timestamps": 0,
+        "protocols": [
+          {
+            "collar_half_width_seconds": 0.0,
+            "der": {
+              "confusion": 27.5369999999999,
+              "correct": 399.09900000000033,
+              "diarization error rate": 0.24615192974442882,
+              "false alarm": 35.992999999999185,
+              "missed detection": 55.034,
+              "total": 481.67000000000024
+            },
+            "jer": 0.3822799623869868,
+            "mapping": {
+              "slot:0": "FIO089",
+              "slot:1": "FIE088",
+              "slot:2": "FIO087",
+              "slot:3": "FIO084"
+            },
+            "overlap_included": true,
+            "pyannote_collar_seconds": 0.0
+          },
+          {
+            "collar_half_width_seconds": 0.25,
+            "der": {
+              "confusion": 17.888000000000048,
+              "correct": 302.3610000000001,
+              "diarization error rate": 0.16404036429053243,
+              "false alarm": 4.959999999999919,
+              "missed detection": 35.51099999999986,
+              "total": 355.76000000000005
+            },
+            "jer": 0.3396690284197516,
+            "mapping": {
+              "slot:0": "FIO089",
+              "slot:1": "FIE088",
+              "slot:2": "FIO087",
+              "slot:3": "FIO084"
+            },
+            "overlap_included": true,
+            "pyannote_collar_seconds": 0.5
+          }
+        ],
+        "receipts": {
+          "hypothesis_sha256": "801bd983f9ffef15ab5945c0948b9cf822858640df50a109a286ec66e89eb0d1",
+          "reference_sha256": "bed713c3afc343d5200f629b8ef9e7fd18961ab06c1dd0dc54269023ec1ffcef",
+          "scorer_sha256": "beb01ef45ce6d446cb4b589965f81b0081579c4e7c8ae6538c5ba70bd8c8e57d"
+        },
+        "reference_protocol": "AMI manual annotations 1.6.2; pyannote words-only RTTM; whole-audio UEM",
+        "reference_speaker_count": 4,
+        "schema_version": 1,
+        "speaker_count_absolute_error": 0,
+        "status": "complete",
+        "timing_kind": "native",
+        "word_metrics": {
+          "cpwer": {
+            "assignment": [
+              [
+                "FIE088",
+                "slot:1"
+              ],
+              [
+                "FIO089",
+                "slot:0"
+              ],
+              [
+                "FIO084",
+                "slot:3"
+              ],
+              [
+                "FIO087",
+                "slot:2"
+              ]
+            ],
+            "deletions": 125,
+            "error_rate": 0.21513353115727002,
+            "errors": 290,
+            "falarm_speaker": 0,
+            "hypothesis_self_overlap": {
+              "overlap_rate": 0.0,
+              "overlap_time": 0,
+              "total_time": 2367.162
+            },
+            "insertions": 71,
+            "length": 1348,
+            "missed_speaker": 0,
+            "reference_self_overlap": {
+              "overlap_rate": 0.0,
+              "overlap_time": 0,
+              "total_time": 2365.48
+            },
+            "scored_speaker": 4,
+            "substitutions": 94
+          },
+          "tcpwer": {
+            "assignment": [
+              [
+                "FIE088",
+                "slot:1"
+              ],
+              [
+                "FIO089",
+                "slot:0"
+              ],
+              [
+                "FIO084",
+                "slot:3"
+              ],
+              [
+                "FIO087",
+                "slot:2"
+              ]
+            ],
+            "deletions": 160,
+            "error_rate": 0.25,
+            "errors": 337,
+            "falarm_speaker": 0,
+            "hypothesis_self_overlap": {
+              "overlap_rate": 0.0,
+              "overlap_time": 0,
+              "total_time": 2367.162
+            },
+            "insertions": 106,
+            "length": 1348,
+            "missed_speaker": 0,
+            "reference_self_overlap": {
+              "overlap_rate": 0.0,
+              "overlap_time": 0,
+              "total_time": 2365.48
+            },
+            "scored_speaker": 4,
+            "substitutions": 71
+          },
+          "tcpwer_collar_seconds": 5.0,
+          "text_normalization": "lowercase; ASCII alphanumeric and internal apostrophes",
+          "word_timing_kind": "forced_alignment"
+        }
+      }
+    },
+    "ami-es2004a-overlap": {
+      "receipt": {
+        "kind": "production deployed client + llama-swap :8731",
+        "model": "nemotron-3.5-transcribe",
+        "fixture": "overlap",
+        "audio_sha256": "f4e64336510ce0076a8e313527d48737d0e952d3a262589823bac14c7acb922f",
+        "duration": 300.0,
+        "client": "/nix/store/7vy3798cl8d4kwc0b5p7anlqyag4crqy-call-diarize-2.0.0/bin/call-diarize",
+        "client_sha256": "66120214fb7711f3d5a6ba35041a39ee72becc268565cd8d464ae3956cca2a06",
+        "current_system": "/nix/store/84n97prvq9p7pfq0fszkpyb80w3hp48l-nixos-system-<host>-26.11.20260723.e2587ca",
+        "running_before": {
+          "running": []
+        },
+        "client_argv": [
+          "<user-profile>/bin/call-diarize",
+          "runs/prod-nvidia-overlap-r1/call"
+        ],
+        "wall_seconds": 25.919771783985198,
+        "producer_exit_code": 0,
+        "running_after": {
+          "running": [
+            {
+              "model": "nemotron-3.5-transcribe",
+              "state": "ready",
+              "cmd": "/nix/store/9qqnrqi04i514spcdsg15paz24k4gnf2-gufo-demand-nemotron-speech 18733",
+              "proxy": "http://localhost:18733",
+              "ttl": 120,
+              "name": "",
+              "description": ""
+            }
+          ]
+        },
+        "new_tmp_entries": [],
+        "qualified": true,
+        "canonical": true,
+        "review_reasons": [],
+        "configured_revision": "/nix/store/c95rdksa6d78wv36sm9808x7q2k4n1f2-gufo-call-diarization-0-unstable-06aea4c-call-diarization-bd345c0944bc-nonpu-f0f2d9fb9e3d|https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-GGUF@6a0b4021f8a4d09d2cbc48ef27193564b0c21510",
+        "prompt": "English-language business call. Preserve personal names, organization names, acronyms, and technical vocabulary exactly as spoken.",
+        "http_seconds": 25.816057013114914,
+        "inference_provenance": {
+          "source": "nemo-speech.cpp:abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8:strict-scheduled-ops-v1",
+          "audio_encoder": {
+            "backend": "vulkan",
+            "device_type": "gpu",
+            "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+            "execution_verified": true,
+            "cpu_fallback": false
+          },
+          "text_decoder": {
+            "backend": "vulkan",
+            "device_type": "gpu",
+            "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+            "execution_verified": true,
+            "cpu_fallback": false
+          }
+        },
+        "generated_tokens": 1032,
+        "unattributed_segments": [],
+        "summary": {
+          "model": "nemotron-3.5-transcribe",
+          "fixture": "overlap",
+          "exit": 0,
+          "qualified": true,
+          "speakers": 4,
+          "der": [
+            0.2936052423454971,
+            0.22725844036199894
+          ],
+          "cpwer": 0.1676056338028169,
+          "tcpwer": 0.18732394366197183,
+          "unattributed": 0,
+          "tokens": 1032,
+          "http_seconds": 25.816057013114914,
+          "wall_seconds": 25.919771783985198,
+          "gpu": {
+            "source": "nemo-speech.cpp:abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8:strict-scheduled-ops-v1",
+            "audio_encoder": {
+              "backend": "vulkan",
+              "device_type": "gpu",
+              "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+              "execution_verified": true,
+              "cpu_fallback": false
+            },
+            "text_decoder": {
+              "backend": "vulkan",
+              "device_type": "gpu",
+              "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+              "execution_verified": true,
+              "cpu_fallback": false
+            }
+          },
+          "new_tmp_entries": []
+        }
+      },
+      "score": {
+        "audio_duration_seconds": 300.0,
+        "complete": true,
+        "covered_until_seconds": 300.0,
+        "fixture_id": "ami-es2004a-overlap",
+        "hypothesis_speaker_count": 4,
+        "input_coverage_fraction": 1.0,
+        "input_sha256_verified": true,
+        "metric_versions": {
+          "meeteval": "0.4.3",
+          "numpy": "2.5.5",
+          "pyannote.core": "6.1.0",
+          "pyannote.metrics": "4.3.0",
+          "scipy": "1.18.1"
+        },
+        "model": "gufo-production:nemotron-3.5-transcribe",
+        "permutation_scope": "one mapping per entire fixture; no chunk reassignment",
+        "point_word_timestamps": 0,
+        "protocols": [
+          {
+            "collar_half_width_seconds": 0.0,
+            "der": {
+              "confusion": 3.3119999999999585,
+              "correct": 201.77100000000064,
+              "diarization error rate": 0.2936052423454971,
+              "false alarm": 14.202000000000227,
+              "missed detection": 60.44699999999977,
+              "total": 265.53000000000037
+            },
+            "jer": 0.29092399254584117,
+            "mapping": {
+              "slot:0": "FEE016",
+              "slot:1": "MEO015",
+              "slot:2": "MEE014",
+              "slot:3": "FEE013"
+            },
+            "overlap_included": true,
+            "pyannote_collar_seconds": 0.0
+          },
+          {
+            "collar_half_width_seconds": 0.25,
+            "der": {
+              "confusion": 0.4410000000000025,
+              "correct": 143.5810000000003,
+              "diarization error rate": 0.22725844036199894,
+              "false alarm": 0.9869999999999948,
+              "missed detection": 40.50799999999966,
+              "total": 184.52999999999997
+            },
+            "jer": 0.2277537945311628,
+            "mapping": {
+              "slot:0": "FEE016",
+              "slot:1": "MEO015",
+              "slot:2": "MEE014",
+              "slot:3": "FEE013"
+            },
+            "overlap_included": true,
+            "pyannote_collar_seconds": 0.5
+          }
+        ],
+        "receipts": {
+          "hypothesis_sha256": "0f7c377291672a12bbddc5a0d22a5a9526ba9eb4dbfdf13431e4b343f9d4281a",
+          "reference_sha256": "1bbe0c122bdbb6848dfe585e62d4abce2e1b0c4cf23dac348bb9123506d249ec",
+          "scorer_sha256": "beb01ef45ce6d446cb4b589965f81b0081579c4e7c8ae6538c5ba70bd8c8e57d"
+        },
+        "reference_protocol": "AMI manual annotations 1.6.2; pyannote words-only RTTM; whole-audio UEM",
+        "reference_speaker_count": 4,
+        "schema_version": 1,
+        "speaker_count_absolute_error": 0,
+        "status": "complete",
+        "timing_kind": "native",
+        "word_metrics": {
+          "cpwer": {
+            "assignment": [
+              [
+                "FEE016",
+                "slot:0"
+              ],
+              [
+                "MEO015",
+                "slot:1"
+              ],
+              [
+                "MEE014",
+                "slot:2"
+              ],
+              [
+                "FEE013",
+                "slot:3"
+              ]
+            ],
+            "deletions": 36,
+            "error_rate": 0.1676056338028169,
+            "errors": 119,
+            "falarm_speaker": 0,
+            "hypothesis_self_overlap": {
+              "overlap_rate": 0.0,
+              "overlap_time": 0,
+              "total_time": 1185.2530000000002
+            },
+            "insertions": 16,
+            "length": 710,
+            "missed_speaker": 0,
+            "reference_self_overlap": {
+              "overlap_rate": 0.0,
+              "overlap_time": 0,
+              "total_time": 1173.0099999999998
+            },
+            "scored_speaker": 4,
+            "substitutions": 67
+          },
+          "tcpwer": {
+            "assignment": [
+              [
+                "FEE016",
+                "slot:0"
+              ],
+              [
+                "MEO015",
+                "slot:1"
+              ],
+              [
+                "MEE014",
+                "slot:2"
+              ],
+              [
+                "FEE013",
+                "slot:3"
+              ]
+            ],
+            "deletions": 48,
+            "error_rate": 0.18732394366197183,
+            "errors": 133,
+            "falarm_speaker": 0,
+            "hypothesis_self_overlap": {
+              "overlap_rate": 0.0,
+              "overlap_time": 0,
+              "total_time": 1185.2530000000002
+            },
+            "insertions": 28,
+            "length": 710,
+            "missed_speaker": 0,
+            "reference_self_overlap": {
+              "overlap_rate": 0.0,
+              "overlap_time": 0,
+              "total_time": 1173.0099999999998
+            },
+            "scored_speaker": 4,
+            "substitutions": 57
+          },
+          "tcpwer_collar_seconds": 5.0,
+          "text_normalization": "lowercase; ASCII alphanumeric and internal apostrophes",
+          "word_timing_kind": "forced_alignment"
+        }
+      }
+    }
+  }
+}
