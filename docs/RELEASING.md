@@ -99,3 +99,14 @@ leaves draft:
    including the GPU re-qualification in step 3 (serve, score and compare
    with the production check), point the draft registry entry at 0.1.1, and
    only then mark the pull request ready.
+
+### 0.1.1 so far
+
+gufo-org/gufo#1869 was rebased on gufo-org/gufo main and answered its review
+at `a7e85e603667b155819ff6c391d9f351961111e3` (extension API 0.3.96 there).
+The review added `AsrRunner::DefaultNewTokens()` and
+`TranscriptionResult::report_raw_model_text`, and the host now numbers
+segments. 0.1.1 overrides the first (21,624 tokens), sets the second, raises
+the floor to `>= 0.3.96` and pins that head in `flake.nix`. Steps 1 to 3
+above still apply once the pull request merges: the floor and the pin move
+to the merged revision, and 0.1.1 is tagged only then.

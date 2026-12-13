@@ -130,6 +130,10 @@ public:
       : recognizer_(recognizer), callhome_(callhome) {}
   std::string ModelId() const override { return "nemotron-3.5-transcribe"; }
   std::string BackendName() const override { return "nemo-sdk-vulkan"; }
+  // A request without max_tokens (OpenAI clients omit it) gets the budget of
+  // the longest accepted recording under the measured client's rule,
+  // 6 tokens per second plus 24: 6 x 3600 + 24.
+  std::size_t DefaultNewTokens() const override { return 21624; }
   std::size_t MaximumNewTokens() const override { return 65536; }
   std::uint64_t MaximumAudioSeconds() const override { return 3600; }
 
@@ -244,6 +248,8 @@ public:
                            .execution_verified = true, .cpu_fallback = false}};
       result->text = Text(nemo_speech_asr_result_transcript(raw, 0));
       result->decoded = Text(nemo_speech_asr_result_salm_text(raw));
+      // The speaker-tagged model output is documented as raw_model_text.
+      result->report_raw_model_text = true;
       result->language = Text(nemo_speech_asr_result_language_code(raw, 0, 0));
       if (result->language.empty())
         result->language = request.language.value_or("und");

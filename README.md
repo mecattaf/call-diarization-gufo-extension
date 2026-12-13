@@ -18,6 +18,13 @@ of [gufo-org/gufo#1869](https://github.com/gufo-org/gufo/pull/1869)
 released Gufo satisfies this extension's `api_version`**; see
 [Gufo compatibility](#gufo-compatibility).
 
+The `main` branch carries 0.1.1, not yet released. It follows the review of
+gufo-org/gufo#1869, whose head `a7e85e60` is extension API 0.3.96: a request
+without `max_tokens` gets the provider's default of 21,624 tokens instead of
+Gufo's 256, and the model's speaker-tagged output stays in `raw_model_text`
+through the new opt-in. 0.1.1 is built and CPU-tested against that head
+only; the results below are 0.1.0's.
+
 Tested on one machine type: AMD Strix Halo (Radeon 8060S, Mesa RADV Vulkan
 driver), Linux x86-64.
 
@@ -169,7 +176,8 @@ The `verbose_json` response has:
 - `text` and `raw_model_text` (the model's own output with its `<spk:N>`
   tags);
 - `segments`: speaker activity from the speaker encoder, each with `start`,
-  `end` and `speaker`, overlapping when people talk at once
+  `end` and `speaker` (and, from 0.1.1's Gufo, an `id`), overlapping when
+  people talk at once
   (`segment_timestamp_source` is `native`);
 - `words`: each word with `start`, `end` and `speaker`, from forced
   alignment (`word_timestamp_source` is `forced_alignment`);
@@ -185,7 +193,9 @@ speaker encoder's 10 ms activity; `native` keeps the encoder's plain
 0.5-threshold intervals. Words and their speakers are the same in both.
 
 `max_tokens` is a hard bound on the decode, at most 65,536. The client used
-for the results above asks for `6 × seconds + 24`. Without `prompt`, the
+for the results above asks for `6 × seconds + 24`. From 0.1.1, a request
+without `max_tokens` gets 21,624, that rule for an hour; 0.1.0 gets Gufo's
+256. Without `prompt`, the
 provider uses NeMo-Speech.cpp's default instruction; with one, it asks for a
 speaker-tagged transcript and appends the prompt as context terms. A
 `language` is passed to the model.
@@ -211,9 +221,11 @@ speaker-tagged transcript and appends the prompt as context terms. A
 
 ## Gufo compatibility
 
-The `api_version` `>= 0.3.83` in `extension.json` is a floor only: the 0.3
-minor must match the host's, and later 0.3 revisions only add promised API.
-0.3.83 is the revision of gufo-org/gufo#1869, which adds the typed
+The `api_version` in `extension.json` is a floor only: the 0.3 minor must
+match the host's, and later 0.3 revisions only add promised API. 0.1.0 says
+`>= 0.3.83`; 0.1.1 says `>= 0.3.96`, the revision of gufo-org/gufo#1869 rebased
+on gufo-org/gufo main for its review (it adds `DefaultNewTokens()` and
+`report_raw_model_text`, which 0.1.1 uses). That pull request adds the typed
 timed-speaker ASR results this extension returns (speakers, segment and word
 times, `incomplete`, inference provenance). **That pull request is not
 merged; until it is, no released Gufo satisfies this floor.** The extension
@@ -231,6 +243,7 @@ Known to build:
 
 | Gufo | Commit | API | Date |
 | --- | --- | --- | --- |
+| gufo-org/gufo#1869 (unreleased, review round) | `a7e85e603667b155819ff6c391d9f351961111e3` | 0.3.96 | 2026-12-13: 0.1.1 built in Gufo's source tree (`cpu-test`), CPU test passed; not installed with `gufo extension install`, not run on the GPU |
 | gufo-org/gufo#1869 (unreleased) | `3758017e71d39a50ad4482646326c917f72013b9` | 0.3.83 | 2026-12-10: built with Nix (`#sdk`), installed with `gufo extension install`, CPU test passed; not run on the GPU |
 | gufo-org/gufo#1869 (unreleased, earlier head) | `6362adcd758635978afb0c5e600fdab2ec37064e` | 0.3.83 | 2026-12-10: built with Nix (`#sdk`), installed, CPU test passed, served on the GPU ([QUALITY.md](docs/QUALITY.md#2-the-release-build)) |
 

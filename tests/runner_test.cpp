@@ -42,7 +42,7 @@ int main() {
             "native context/strict GPU/speculation settings not forwarded");
     Require(runner->ModelId() == "nemotron-3.5-transcribe", "wrong model ID");
     Require(runner->BackendName() == "nemo-sdk-vulkan" && runner->MaximumNewTokens() == 65536 &&
-            runner->MaximumAudioSeconds() == 3600,
+            runner->DefaultNewTokens() == 21624 && runner->MaximumAudioSeconds() == 3600,
             "provider capability mislabeled");
     std::vector<float> audio(16000, .1f);
     gufo::ext::TranscriptionRequest request;
@@ -74,6 +74,8 @@ int main() {
     Require(result.inference_provenance && result.inference_provenance->audio_encoder.execution_verified &&
             !result.inference_provenance->text_decoder.cpu_fallback, "verified provenance absent");
     Require(!result.incomplete && result.text == "one two three", "complete transcript lost");
+    Require(result.report_raw_model_text && !result.decoded.empty(),
+            "speaker-tagged model output not reported as raw_model_text");
     Require(result.generated_token_count == 7 && result.generated_ids.empty(),
             "native completion count lost or token IDs fabricated");
     const auto processed = result;
