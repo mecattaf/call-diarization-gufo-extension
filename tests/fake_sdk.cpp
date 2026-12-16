@@ -56,23 +56,23 @@ const char* nemo_speech_asr_result_salm_encoder_backend(const nemo_speech_asr_re
 const char* nemo_speech_asr_result_salm_decoder_backend(const nemo_speech_asr_result*) { return "Vulkan"; }
 const char* nemo_speech_asr_result_salm_encoder_device(const nemo_speech_asr_result*) { return "test GPU"; }
 const char* nemo_speech_asr_result_salm_decoder_device(const nemo_speech_asr_result*) { return "test GPU"; }
-bool nemo_speech_asr_result_salm_encoder_gpu_verified(const nemo_speech_asr_result*) { return fake_sdk::state.verified; }
-bool nemo_speech_asr_result_salm_decoder_gpu_verified(const nemo_speech_asr_result*) { return fake_sdk::state.verified; }
-const char* nemo_speech_asr_result_transcript(const nemo_speech_asr_result*, size_t) { return "one two three"; }
-const char* nemo_speech_asr_result_salm_text(const nemo_speech_asr_result*) { return "<spk:1>one <spk:0>two three"; }
+bool nemo_speech_asr_result_salm_encoder_gpu_verified(const nemo_speech_asr_result*) { return fake_sdk::state.verified && !fake_sdk::state.silent; }
+bool nemo_speech_asr_result_salm_decoder_gpu_verified(const nemo_speech_asr_result*) { return fake_sdk::state.verified && !fake_sdk::state.silent; }
+const char* nemo_speech_asr_result_transcript(const nemo_speech_asr_result*, size_t) { return fake_sdk::state.silent ? "" : "one two three"; }
+const char* nemo_speech_asr_result_salm_text(const nemo_speech_asr_result*) { return fake_sdk::state.silent ? "" : "<spk:1>one <spk:0>two three"; }
 const char* nemo_speech_asr_result_language_code(const nemo_speech_asr_result*, size_t, size_t) { return "en"; }
 int32_t nemo_speech_asr_result_salm_audio_tokens(const nemo_speech_asr_result*) { return 13; }
-int32_t nemo_speech_asr_result_salm_prompt_tokens(const nemo_speech_asr_result*) { return 141; }
+int32_t nemo_speech_asr_result_salm_prompt_tokens(const nemo_speech_asr_result*) { return fake_sdk::state.silent || fake_sdk::state.no_prompt ? 0 : 141; }
 int32_t nemo_speech_asr_result_salm_completion_tokens(const nemo_speech_asr_result*) { return 7; }
 bool nemo_speech_asr_result_salm_generation_complete(const nemo_speech_asr_result*) { return fake_sdk::state.generation_complete; }
 int32_t nemo_speech_asr_result_salm_unaligned_words(const nemo_speech_asr_result*) { return fake_sdk::state.unaligned_words; }
 const char* nemo_speech_asr_result_salm_alignment_status(const nemo_speech_asr_result*) { return "aligned"; }
 const char* nemo_speech_asr_result_salm_failure_reason(const nemo_speech_asr_result*) { return ""; }
 size_t nemo_speech_asr_result_salm_segment_count(const nemo_speech_asr_result*) {
-  return fake_sdk::state.no_activity ? 0 : 2;
+  return fake_sdk::state.no_activity || fake_sdk::state.silent ? 0 : 2;
 }
 int64_t nemo_speech_asr_result_salm_activity_frames(const nemo_speech_asr_result*) {
-  return fake_sdk::state.no_activity ? 0 : fake_sdk::state.posterior_frames;
+  return fake_sdk::state.no_activity || fake_sdk::state.silent ? 0 : fake_sdk::state.posterior_frames;
 }
 int32_t nemo_speech_asr_result_salm_activity_speakers(const nemo_speech_asr_result*) {
   return fake_sdk::state.posterior_speakers;
@@ -116,11 +116,12 @@ bool nemo_speech_asr_result_salm_segment_at(const nemo_speech_asr_result*, size_
                                            nemo_speech_asr_salm_segment* out) {
   if (i > 1) return false;
   out->start = i ? .1 : 0;
-  out->end = fake_sdk::state.invalid_bounds ? 2 : (i ? .7 : .5);
+  out->end = fake_sdk::state.nonfinite_bounds ? std::numeric_limits<double>::infinity()
+                                              : (i ? .7 : .5);
   out->speaker_slot = static_cast<int>(i);
   return true;
 }
-size_t nemo_speech_asr_result_salm_word_count(const nemo_speech_asr_result*) { return 3; }
+size_t nemo_speech_asr_result_salm_word_count(const nemo_speech_asr_result*) { return fake_sdk::state.silent ? 0 : 3; }
 bool nemo_speech_asr_result_salm_word_at(const nemo_speech_asr_result*, size_t i,
                                         nemo_speech_asr_salm_word* out) {
   if (i > 2) return false;

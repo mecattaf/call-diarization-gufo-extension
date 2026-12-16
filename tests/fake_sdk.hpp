@@ -10,8 +10,10 @@ struct State {
   bool verified{true};
   bool generation_complete{true};
   int unaligned_words{0};
-  bool invalid_bounds{false};
+  bool nonfinite_bounds{false};
   bool no_activity{false};
+  bool silent{false};  // the SDK ran neither model
+  bool no_prompt{false};
   bool probabilities_fail{false};
   bool invalid_probability{false};
   bool postprocess_fail{false};

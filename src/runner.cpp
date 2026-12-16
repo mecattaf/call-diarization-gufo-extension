@@ -130,9 +130,10 @@ public:
       : recognizer_(recognizer), callhome_(callhome) {}
   std::string ModelId() const override { return "nemotron-3.5-transcribe"; }
   std::string BackendName() const override { return "nemo-sdk-vulkan"; }
-  // A request without max_tokens (OpenAI clients omit it) gets the budget of
-  // the longest accepted recording under the measured client's rule,
-  // 6 tokens per second plus 24: 6 x 3600 + 24.
+  // NeMo-Speech.cpp caps every decode at 6 tokens per second of audio plus 24,
+  // and refuses audio whose prompt and budget exceed the context. A request
+  // without max_tokens gets that cap for the longest accepted recording,
+  // 6 x 3600 + 24, so the SDK's own budget applies at any context size.
   std::size_t DefaultNewTokens() const override { return 21624; }
   std::size_t MaximumNewTokens() const override { return 65536; }
   std::uint64_t MaximumAudioSeconds() const override { return 3600; }
@@ -230,22 +231,28 @@ public:
       if (!nemo_speech_asr_result_has_salm(raw))
         return Fail(error, "NeMo Speech SDK did not return native SALM details");
 
+      // Near-digital silence runs neither model: every decode has a prompt. The
+      // transcript is empty, and there is no execution to verify or report.
+      const bool decoded = nemo_speech_asr_result_salm_prompt_tokens(raw) != 0 ||
+                           !Text(nemo_speech_asr_result_transcript(raw, 0)).empty();
       const auto encoder_backend = Text(nemo_speech_asr_result_salm_encoder_backend(raw));
       const auto decoder_backend = Text(nemo_speech_asr_result_salm_decoder_backend(raw));
       const auto encoder_device = Text(nemo_speech_asr_result_salm_encoder_device(raw));
       const auto decoder_device = Text(nemo_speech_asr_result_salm_decoder_device(raw));
-      if (!nemo_speech_asr_result_salm_encoder_gpu_verified(raw) ||
-          !nemo_speech_asr_result_salm_decoder_gpu_verified(raw) ||
-          !IsVulkan(encoder_backend) || !IsVulkan(decoder_backend) ||
-          encoder_device.empty() || decoder_device.empty())
+      if (decoded &&
+          (!nemo_speech_asr_result_salm_encoder_gpu_verified(raw) ||
+           !nemo_speech_asr_result_salm_decoder_gpu_verified(raw) ||
+           !IsVulkan(encoder_backend) || !IsVulkan(decoder_backend) ||
+           encoder_device.empty() || decoder_device.empty()))
         return Fail(error, "native encoder and decoder Vulkan execution could not be verified");
 
-      result->inference_provenance = ext::TranscriptionInferenceProvenance{
-          .source = std::string(kSource),
-          .audio_encoder = {.backend = "vulkan", .device_type = "gpu", .device_name = encoder_device,
-                            .execution_verified = true, .cpu_fallback = false},
-          .text_decoder = {.backend = "vulkan", .device_type = "gpu", .device_name = decoder_device,
-                           .execution_verified = true, .cpu_fallback = false}};
+      if (decoded)
+        result->inference_provenance = ext::TranscriptionInferenceProvenance{
+            .source = std::string(kSource),
+            .audio_encoder = {.backend = "vulkan", .device_type = "gpu", .device_name = encoder_device,
+                              .execution_verified = true, .cpu_fallback = false},
+            .text_decoder = {.backend = "vulkan", .device_type = "gpu", .device_name = decoder_device,
+                             .execution_verified = true, .cpu_fallback = false}};
       result->text = Text(nemo_speech_asr_result_transcript(raw, 0));
       result->decoded = Text(nemo_speech_asr_result_salm_text(raw));
       // The speaker-tagged model output is documented as raw_model_text.
@@ -268,34 +275,41 @@ public:
         result->timestamp_failure_reason = failure;
       if (result->unaligned_words || (!result->text.empty() && alignment != "aligned"))
         result->incomplete = true;
-      const double duration = static_cast<double>(samples.size()) / 16000;
-      const auto valid_time = [duration](double start, double end) {
-        // The native activity API rounds seconds to milliseconds. Accept only
-        // that final rounding interval, then clamp to the exact audio duration.
-        return std::isfinite(start) && std::isfinite(end) && start >= 0 && start <= duration &&
-               end >= start && end <= duration + 0.001;
-      };
-      for (std::size_t i = 0; i < nemo_speech_asr_result_salm_segment_count(raw); ++i) {
+      // Gufo clamps a bound just outside the audio and drops the times of a
+      // result with any other bad bound, keeping the text. The same holds for
+      // timestamps the SDK cannot deliver: they never cost the transcript.
+      std::string lost;
+      for (std::size_t i = 0; lost.empty() && i < nemo_speech_asr_result_salm_segment_count(raw); ++i) {
         nemo_speech_asr_salm_segment segment{};
         segment.size = sizeof(segment);
         if (!nemo_speech_asr_result_salm_segment_at(raw, i, &segment) ||
-            !valid_time(segment.start, segment.end))
-          return Fail(error, "native SDK returned invalid speaker activity bounds");
-        result->segments.push_back({segment.start, std::min(segment.end, duration), {},
-                                    segment.speaker_slot < 0 ? std::nullopt
-                                      : std::optional("slot:" + std::to_string(segment.speaker_slot))});
+            !std::isfinite(segment.start) || !std::isfinite(segment.end))
+          lost = "native SDK returned unreadable speaker activity";
+        else
+          result->segments.push_back({segment.start, segment.end, {},
+                                      segment.speaker_slot < 0 ? std::nullopt
+                                        : std::optional("slot:" + std::to_string(segment.speaker_slot))});
       }
-      for (std::size_t i = 0; i < nemo_speech_asr_result_salm_word_count(raw); ++i) {
+      for (std::size_t i = 0; lost.empty() && i < nemo_speech_asr_result_salm_word_count(raw); ++i) {
         nemo_speech_asr_salm_word word{};
         word.size = sizeof(word);
-        if (!nemo_speech_asr_result_salm_word_at(raw, i, &word) || !valid_time(word.start, word.end))
-          return Fail(error, "native SDK returned invalid aligned word bounds");
-        result->words.push_back({word.start, std::min(word.end, duration), Text(word.text),
-                                 word.speaker_slot < 0 ? std::nullopt
-                                   : std::optional("slot:" + std::to_string(word.speaker_slot))});
+        if (!nemo_speech_asr_result_salm_word_at(raw, i, &word) ||
+            !std::isfinite(word.start) || !std::isfinite(word.end))
+          lost = "native SDK returned unreadable aligned words";
+        else
+          result->words.push_back({word.start, word.end, Text(word.text),
+                                   word.speaker_slot < 0 ? std::nullopt
+                                     : std::optional("slot:" + std::to_string(word.speaker_slot))});
       }
-      if (callhome_ && !PostprocessActivity(raw, duration, result, error))
-        return false;
+      if (lost.empty() && callhome_)
+        lost = PostprocessActivity(raw, static_cast<double>(samples.size()) / 16000, result);
+      if (!lost.empty()) {
+        result->segments.clear();
+        result->words.clear();
+        result->incomplete = true;
+        result->timestamp_failure_reason =
+            "timestamps dropped: " + lost + (failure.empty() ? "" : "; " + failure);
+      }
       if (CallState::Cancel(&state))
         return Fail(error, "transcription cancelled");
       std::stable_sort(result->words.begin(), result->words.end(), [](const auto& a, const auto& b) {
@@ -312,8 +326,10 @@ public:
   }
 
 private:
-  static bool PostprocessActivity(const nemo_speech_asr_result* raw, double duration,
-                                  ext::TranscriptionResult* result, std::string* error) {
+  // Replaces the SDK's 0.5-threshold segments with NeMo's CallHome smoothing.
+  // Returns why it could not, or an empty string.
+  static std::string PostprocessActivity(const nemo_speech_asr_result* raw, double duration,
+                                         ext::TranscriptionResult* result) {
     const auto frames = nemo_speech_asr_result_salm_activity_frames(raw);
     const auto speakers = nemo_speech_asr_result_salm_activity_speakers(raw);
     const auto period = nemo_speech_asr_result_salm_activity_frame_seconds(raw);
@@ -325,37 +341,37 @@ private:
         if (!result->timestamp_failure_reason)
           result->timestamp_failure_reason = "native speaker activity probabilities unavailable";
       }
-      return true;
+      return {};
     }
     if (frames <= 0 || speakers < 1 || speakers > 8 || !std::isfinite(period) ||
         std::abs(period - 0.01) > 1e-8 ||
         std::abs(static_cast<double>(frames) * period - duration) > 0.02)
-      return Fail(error, "native SDK returned invalid speaker activity probability geometry");
+      return "native SDK returned invalid speaker activity probability geometry";
     // At most one hour of 10 ms / eight-slot evidence; validate before any
     // multiplication/allocation, including malformed SDK results.
     const auto max_frames = static_cast<std::int64_t>(std::ceil(duration / 0.01)) + 2;
     if (frames > max_frames)
-      return Fail(error, "native speaker activity probability buffer exceeds input duration");
+      return "native speaker activity probability buffer exceeds input duration";
     const auto values = static_cast<std::size_t>(frames) * static_cast<std::size_t>(speakers);
     std::vector<float> probabilities(values);
     if (nemo_speech_asr_result_salm_activity_probs(raw, probabilities.data(), values) != NEMO_SPEECH_ASR_OK)
-      return Fail(error, "NeMo Speech SDK activity probabilities: " + Text(nemo_speech_asr_last_error()));
+      return "NeMo Speech SDK activity probabilities: " + Text(nemo_speech_asr_last_error());
     if (!std::all_of(probabilities.begin(), probabilities.end(), [](float value) {
           return std::isfinite(value) && value >= 0 && value <= 1;
         }))
-      return Fail(error, "native speaker activity probabilities must be finite values in [0,1]");
+      return "native speaker activity probabilities must be finite values in [0,1]";
     std::size_t count = 0;
     if (nemo_speech_diar_postprocess_f32(probabilities.data(), values, frames, speakers, period,
                                        nullptr, nullptr, 0, &count) != NEMO_SPEECH_ASR_OK)
-      return Fail(error, "NeMo Speech SDK speaker postprocessing: " + Text(nemo_speech_asr_last_error()));
+      return "NeMo Speech SDK speaker postprocessing: " + Text(nemo_speech_asr_last_error());
     if (count > values)
-      return Fail(error, "native speaker postprocessor returned an invalid segment count");
+      return "native speaker postprocessor returned an invalid segment count";
     std::vector<nemo_speech_diar_segment> native(count);
     const auto capacity = count;
     if (nemo_speech_diar_postprocess_f32(probabilities.data(), values, frames, speakers, period,
                                        nullptr, native.data(), capacity, &count) != NEMO_SPEECH_ASR_OK ||
         count > capacity)
-      return Fail(error, "NeMo Speech SDK speaker postprocessing: " + Text(nemo_speech_asr_last_error()));
+      return "NeMo Speech SDK speaker postprocessing: " + Text(nemo_speech_asr_last_error());
     std::vector<ext::TranscriptionSegment> segments;
     segments.reserve(count);
     for (std::size_t i = 0; i < count; ++i) {
@@ -365,14 +381,14 @@ private:
       if (!std::isfinite(segment.start_time) || !std::isfinite(segment.end_time) ||
           segment.start_time < 0 || segment.end_time < segment.start_time ||
           segment.end_time > duration + 0.1 || segment.speaker < 1 || segment.speaker > speakers)
-        return Fail(error, "native speaker postprocessor returned invalid bounds or slots");
+        return "native speaker postprocessor returned invalid bounds or slots";
       const auto start = std::min(segment.start_time, duration);
       const auto end = std::min(segment.end_time, duration);
       if (start < end)
         segments.push_back({start, end, {}, "slot:" + std::to_string(segment.speaker - 1)});
     }
     result->segments = std::move(segments);
-    return true;
+    return {};
   }
   std::unique_ptr<nemo_speech_asr_recognizer, DestroyRecognizer> recognizer_;
   bool callhome_;

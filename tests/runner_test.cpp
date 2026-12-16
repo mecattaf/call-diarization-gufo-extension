@@ -14,6 +14,7 @@ void Require(bool condition, const char* message) {
 int main() {
   try {
     using namespace gufo::models::nemotron_transcribe;
+    namespace ext = gufo::ext;
     gufo::ext::AsrRunnerOptions opts;
     opts.model_root = "/fake/model.gguf";
     opts.maximum_context_tokens = 32768;
@@ -101,31 +102,47 @@ int main() {
     opts.provider_options[std::string(kSpeakerSegmentsOption)] = std::string("callhome");
     Require(CreateRunner(opts, &error) != nullptr, "explicit CallHome mode rejected");
 
-    auto reject = [&](bool& flag) {
-      flag = true;
-      const auto accepted = runner->Transcribe(request, {}, &result, &error);
-      flag = false;
-      Require(!accepted, "malformed or failed postprocessing silently fell back to native activity");
+    // Timestamps the SDK cannot deliver cost every time, never the transcript,
+    // and the result says so; native activity never replaces them silently.
+    auto untimed = [&](ext::AsrRunner& runner, const char* message) {
+      Require(runner.Transcribe(request, {}, &result, &error) && result.incomplete &&
+              result.segments.empty() && result.words.empty() &&
+              !result.segment_timestamp_source && !result.word_timestamp_source &&
+              result.timestamp_failure_reason &&
+              result.timestamp_failure_reason->starts_with("timestamps dropped: ") &&
+              result.text == processed.text && result.decoded == processed.decoded &&
+              result.inference_provenance, message);
     };
-    reject(fake_sdk::state.probabilities_fail);
-    reject(fake_sdk::state.invalid_probability);
-    reject(fake_sdk::state.postprocess_fail);
-    reject(fake_sdk::state.postprocess_invalid_bounds);
-    reject(fake_sdk::state.postprocess_invalid_slot);
-    reject(fake_sdk::state.postprocess_oversize);
-    reject(fake_sdk::state.postprocess_grow);
+    auto lose = [&](bool& flag) {
+      flag = true;
+      untimed(*runner, "failed postprocessing lost the transcript or kept its times");
+      flag = false;
+    };
+    lose(fake_sdk::state.probabilities_fail);
+    lose(fake_sdk::state.invalid_probability);
+    lose(fake_sdk::state.postprocess_fail);
+    lose(fake_sdk::state.postprocess_invalid_bounds);
+    lose(fake_sdk::state.postprocess_invalid_slot);
+    lose(fake_sdk::state.postprocess_oversize);
+    lose(fake_sdk::state.postprocess_grow);
     fake_sdk::state.posterior_frames = std::numeric_limits<std::int64_t>::max();
-    Require(!runner->Transcribe(request, {}, &result, &error), "unbounded posterior allocated");
+    untimed(*runner, "unbounded posterior allocated");
     fake_sdk::state.posterior_frames = 100;
     fake_sdk::state.posterior_speakers = 9;
-    Require(!runner->Transcribe(request, {}, &result, &error), "invalid posterior speaker capacity accepted");
+    untimed(*runner, "invalid posterior speaker capacity accepted");
     fake_sdk::state.posterior_speakers = 8;
     fake_sdk::state.posterior_period = std::numeric_limits<double>::quiet_NaN();
-    Require(!runner->Transcribe(request, {}, &result, &error), "nonfinite posterior cadence accepted");
+    untimed(*runner, "nonfinite posterior cadence accepted");
     fake_sdk::state.posterior_period = .01;
     fake_sdk::state.posterior_frames = 0;
-    Require(!runner->Transcribe(request, {}, &result, &error), "missing probabilities replaced existing activity");
+    untimed(*runner, "missing probabilities replaced existing activity");
     fake_sdk::state.posterior_frames = 100;
+    fake_sdk::state.nonfinite_bounds = true;
+    untimed(*native_runner, "nonfinite native activity reported or fatal");
+    fake_sdk::state.nonfinite_bounds = false;
+    Require(runner->Transcribe(request, {}, &result, &error) && !result.incomplete &&
+            !result.timestamp_failure_reason && result.segments.size() == 2,
+            "a timestamp failure outlived its request");
     fake_sdk::state.no_activity = true;
     Require(runner->Transcribe(request, {}, &result, &error) && result.incomplete &&
             result.segments.empty() && result.words.size() == 3 && result.text == processed.text &&
@@ -142,10 +159,17 @@ int main() {
     fake_sdk::state.verified = false;
     Require(!runner->Transcribe(request, {}, &result, &error) && !result.inference_provenance,
             "unverified GPU execution accepted");
+    fake_sdk::state.no_prompt = true;
+    Require(!runner->Transcribe(request, {}, &result, &error) && error.find("could not be verified") != std::string::npos,
+            "text without GPU evidence accepted as silence");
+    fake_sdk::state.no_prompt = false;
     fake_sdk::state.verified = true;
-    fake_sdk::state.invalid_bounds = true;
-    Require(!runner->Transcribe(request, {}, &result, &error), "invalid native timestamp accepted");
-    fake_sdk::state.invalid_bounds = false;
+    fake_sdk::state.silent = true;
+    Require(runner->Transcribe(request, {}, &result, &error) && result.text.empty() &&
+            result.segments.empty() && result.words.empty() && !result.incomplete &&
+            !result.inference_provenance,
+            "silence refused, or reported as executed on a device");
+    fake_sdk::state.silent = false;
     const int before = fake_sdk::state.calls;
     Require(!runner->Transcribe(request, [] { return true; }, &result, &error) &&
             fake_sdk::state.calls == before, "pre-cancelled call entered native inference");

@@ -1,9 +1,8 @@
 {
   description = "call_diarization: speaker-attributed transcription with NVIDIA Nemotron 3.5 Transcribe, as a Gufo extension";
-  # Gufo with the timed speaker-attributed ASR results of gufo-org/gufo#1869
-  # after its review (extension API 0.3.96 at this head). Re-pinned to the
-  # merged gufo-org/gufo revision before 0.1.1 is tagged (docs/RELEASING.md).
-  inputs.gufo.url = "github:mecattaf/gufo/a7e85e603667b155819ff6c391d9f351961111e3";
+  # The Gufo revision this release is built and tested on (extension API
+  # 0.3.110).
+  inputs.gufo.url = "github:gufo-org/gufo/e7b6c36e4227e13cd8a37883b9be7eee1d4d118e";
   inputs.nixpkgs.follows = "gufo/nixpkgs";
   nixConfig = {
     extra-substituters = [ "https://gufo.cachix.org" ];
