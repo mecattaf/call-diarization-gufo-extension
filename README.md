@@ -41,16 +41,15 @@ demand-loading proxy, NVIDIA's IQ4_NL decoder with its F16 encoder, context
 executed on the GPU, with no CPU fallback. Time is the HTTP request; the
 overlap crop ran first and includes loading the model on demand.
 
-Release 0.1.2, installed with `gufo extension install` into Gufo `main` at
-`e7b6c36e`, returned responses identical to these, field by field, for the
-same three recordings sent in the same order (24, 85 and 41 s per request
-with the model already loaded).
+The original [0.1.2 candidate](https://github.com/mecattaf/call-diarization-gufo-extension/commit/ed26d1d6f2bd7d0e7cc28073f85a9abfc8e3cce9)
+repeated the production scores in the original order, but the whole
+meeting varied from 11.08% to 11.68% cpWER in other positions.
 
-The decoded words depend slightly on which requests the server handled
-before: in three different positions the whole meeting scored 11.08%, 11.12%
-and 11.68% cpWER, with the same speaker segments and DER. The cause is in the
-Vulkan backend under NeMo-Speech.cpp
-([QUALITY.md](docs/QUALITY.md#the-words-depend-on-earlier-requests)).
+**This branch tests an SDK fix.** Rebuild NeMo-Speech.cpp from this
+checkout with the updated patch. Reusing an earlier ABI 3 library will
+miss the fix. On one server the whole meeting now returned identical
+bytes twice (11.12% cpWER). The holdout scored 21.88% instead of 21.51%.
+See the [request sequence and results](docs/QUALITY.md#decoder-reset-follow-up).
 
 [docs/QUALITY.md](docs/QUALITY.md) has the full results, the precision
 controls (IQ4_NL against Q8_0 and BF16 decoders), the comparison that chose
@@ -58,16 +57,14 @@ this model, and what was not measured.
 
 ## Install
 
-With Nix, install Gufo at the tested revision, build the patched
+From a clean checkout of this branch, install Gufo at the tested revision, build the patched
 NeMo-Speech.cpp SDK ([Build requirements](#build-requirements)), and install
 the extension with CMake pointed at that SDK:
 
 ```sh
 nix profile install github:gufo-org/gufo/e7b6c36e4227e13cd8a37883b9be7eee1d4d118e#sdk
-sdk=$(nix build --no-link --print-out-paths \
-  github:mecattaf/call-diarization-gufo-extension/v0.1.2#nemo-speech-cpp)
-CMAKE_PREFIX_PATH=$sdk gufo extension install \
-  https://github.com/mecattaf/call-diarization-gufo-extension@v0.1.2
+sdk=$(nix build --no-link --print-out-paths .#nemo-speech-cpp)
+CMAKE_PREFIX_PATH=$sdk gufo extension install "$PWD"
 gufo model install nemotron-3.5-transcribe
 ```
 
@@ -78,7 +75,7 @@ The flake also builds the pinned Gufo with this extension already installed
 as a module, using Gufo's own `gufo extension install`:
 
 ```sh
-nix build github:mecattaf/call-diarization-gufo-extension/v0.1.2
+nix build .#default
 ./result/bin/gufo serve asr --model <model directory> --context 73728
 ```
 

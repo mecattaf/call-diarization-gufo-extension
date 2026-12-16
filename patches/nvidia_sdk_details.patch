@@ -963,7 +963,7 @@ index 2e0cc80..bd8d747 100644
              set_diarization(i, nullptr);
          errors[i] = std::move(error);
 diff --git a/src/speechlm/salm_engine.cpp b/src/speechlm/salm_engine.cpp
-index f8cdd44..2fe5df1 100644
+index f8cdd44..df26730 100644
 --- a/src/speechlm/salm_engine.cpp
 +++ b/src/speechlm/salm_engine.cpp
 @@ -32,6 +32,7 @@
@@ -1134,7 +1134,20 @@ index f8cdd44..2fe5df1 100644
                  r.details = std::move(details);
              }
              finished_reqs.push_back(e.req);
-@@ -2844,6 +2870,27 @@ SalmEngine::batched() const {
+@@ -2546,4 +2572,12 @@
+                                    (active.empty() || free_slots >= group);
+             if (admit_now) {
++                // Gufo serves one sequence without drafting. The Vulkan decoder
++                // can read stale values from released cells on a later call.
++                // Match serve()'s initial reset before reusing the idle decoder.
++                if (cfg.require_gpu_compute && cfg.max_sequences == 1 && !fast && !spec &&
++                    admissions > 0) {
++                    llama_memory_clear(llama_get_memory(ctx), true);
++                    reset_prompt_cache();
++                }
+                 ++admission_round;
+                 // Take ready requests in order while each gets a slot and its KV cells from the
+@@ -2844,6 +2878,27 @@ SalmEngine::batched() const {
      return impl_->fast;
  }
  

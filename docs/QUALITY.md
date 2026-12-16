@@ -170,6 +170,35 @@ Checked on server A and with `gufo transcribe`, from the same installed module:
 - The model sometimes writes a literal `<think>` in its text: it did in the
   20 s clip, and in none of the three recordings above.
 
+### Decoder reset follow-up
+
+The tests above describe the original 0.1.2 candidate at `ed26d1d6`.
+This follow-up changes the SDK patch only. When the strict GPU decoder
+has a single slot, no in-flight sequence, no batching and no drafter,
+it clears the decoder memory and the matching prompt cache before
+admitting another request. It uses the same reset as the start of
+`serve()`. Other modes still use their existing cache policy.
+
+On 2026-12-16 the Nix SDK build and its guard tests passed. A fresh
+offline module install on Gufo `e7b6c36e` linked the rebuilt SDK. With
+the same context, weights, prompt and Vulkan defaults as server A,
+[these five requests](artifacts/decoder-reset.json) ran on one server.
+The fourth omitted `max_tokens`. All five were complete and passed the
+client checks, with GPU execution verified for both components.
+
+| Position | Recording | DER 0 / ±250 ms | cpWER |
+| --- | --- | --- | --- |
+| 1 and 5 | Overlap | 29.36% / 22.73% | 16.76% |
+| 2 and 4 | Whole | 21.47% / 13.74% | 11.12% |
+| 3 | Holdout | 24.62% / 16.40% | 21.88% |
+
+Each repeated pair was byte-identical. Positions 2 and 4 also matched
+server B's first request byte for byte. Against the original production
+order the whole meeting changed by +0.04 percentage points of cpWER
+and the holdout by +0.37. Both stayed within the 0.5 point tolerance.
+This is one sequence on one GPU. It does not establish repeatability on
+other hardware or for concurrent decoding.
+
 ## 3. Decoder and encoder precision
 
 [artifacts/precision-decoder.json](artifacts/precision-decoder.json),

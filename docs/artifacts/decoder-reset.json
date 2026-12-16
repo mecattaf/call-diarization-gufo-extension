@@ -1,0 +1,162 @@
+[
+  {
+    "fixture": "overlap",
+    "audio_sha256": "f4e64336510ce0076a8e313527d48737d0e952d3a262589823bac14c7acb922f",
+    "body_sha256": "ece15a92c283b05a3ed9c9c9548b159bd8d4e4e5d4734d7080ff8f2ae48915f4",
+    "duration": 300.0,
+    "gpu": {
+      "source": "nemo-speech.cpp:abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8:strict-scheduled-ops-v1",
+      "audio_encoder": {
+        "backend": "vulkan",
+        "device_type": "gpu",
+        "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+        "execution_verified": true,
+        "cpu_fallback": false
+      },
+      "text_decoder": {
+        "backend": "vulkan",
+        "device_type": "gpu",
+        "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+        "execution_verified": true,
+        "cpu_fallback": false
+      }
+    },
+    "der": [
+      0.2936052423454971,
+      0.22725844036199894
+    ],
+    "cpwer": 0.1676056338028169,
+    "tcpwer": 0.18732394366197183,
+    "seconds": 26.244988927966915,
+    "tokens": 1032,
+    "review_reasons": []
+  },
+  {
+    "fixture": "whole",
+    "audio_sha256": "3e2560b19bee6952c7c7ce041b0f1ea8a7ea9468044c4eea79d2a2c67e24ab0f",
+    "body_sha256": "f496226eee9f6b6dcade8c1fe07ce339a5a29cc62f78b65a9d65f75c988bf8ad",
+    "duration": 1049.3546875,
+    "gpu": {
+      "source": "nemo-speech.cpp:abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8:strict-scheduled-ops-v1",
+      "audio_encoder": {
+        "backend": "vulkan",
+        "device_type": "gpu",
+        "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+        "execution_verified": true,
+        "cpu_fallback": false
+      },
+      "text_decoder": {
+        "backend": "vulkan",
+        "device_type": "gpu",
+        "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+        "execution_verified": true,
+        "cpu_fallback": false
+      }
+    },
+    "der": [
+      0.2147363633410223,
+      0.13742542035798314
+    ],
+    "cpwer": 0.11119487372785526,
+    "tcpwer": 0.1375800980022616,
+    "seconds": 86.75090863299556,
+    "tokens": 3667,
+    "review_reasons": []
+  },
+  {
+    "fixture": "heldout",
+    "audio_sha256": "60f57701505cc0866785fa49393e22ff267e10c31ae348ab9ffba614e21b236b",
+    "body_sha256": "e9f7fbb3a28d7315b1cc85ea0e75c517ae0adea90f06cf73a5bd58a09f762b94",
+    "duration": 600.0,
+    "gpu": {
+      "source": "nemo-speech.cpp:abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8:strict-scheduled-ops-v1",
+      "audio_encoder": {
+        "backend": "vulkan",
+        "device_type": "gpu",
+        "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+        "execution_verified": true,
+        "cpu_fallback": false
+      },
+      "text_decoder": {
+        "backend": "vulkan",
+        "device_type": "gpu",
+        "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+        "execution_verified": true,
+        "cpu_fallback": false
+      }
+    },
+    "der": [
+      0.24615192974442882,
+      0.16404036429053243
+    ],
+    "cpwer": 0.21884272997032642,
+    "tcpwer": 0.24406528189910978,
+    "seconds": 42.17685764003545,
+    "tokens": 1848,
+    "review_reasons": []
+  },
+  {
+    "fixture": "whole",
+    "audio_sha256": "3e2560b19bee6952c7c7ce041b0f1ea8a7ea9468044c4eea79d2a2c67e24ab0f",
+    "body_sha256": "f496226eee9f6b6dcade8c1fe07ce339a5a29cc62f78b65a9d65f75c988bf8ad",
+    "duration": 1049.3546875,
+    "gpu": {
+      "source": "nemo-speech.cpp:abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8:strict-scheduled-ops-v1",
+      "audio_encoder": {
+        "backend": "vulkan",
+        "device_type": "gpu",
+        "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+        "execution_verified": true,
+        "cpu_fallback": false
+      },
+      "text_decoder": {
+        "backend": "vulkan",
+        "device_type": "gpu",
+        "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+        "execution_verified": true,
+        "cpu_fallback": false
+      }
+    },
+    "der": [
+      0.2147363633410223,
+      0.13742542035798314
+    ],
+    "cpwer": 0.11119487372785526,
+    "tcpwer": 0.1375800980022616,
+    "seconds": 78.57768622803269,
+    "tokens": 3667,
+    "review_reasons": []
+  },
+  {
+    "fixture": "overlap",
+    "audio_sha256": "f4e64336510ce0076a8e313527d48737d0e952d3a262589823bac14c7acb922f",
+    "body_sha256": "ece15a92c283b05a3ed9c9c9548b159bd8d4e4e5d4734d7080ff8f2ae48915f4",
+    "duration": 300.0,
+    "gpu": {
+      "source": "nemo-speech.cpp:abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8:strict-scheduled-ops-v1",
+      "audio_encoder": {
+        "backend": "vulkan",
+        "device_type": "gpu",
+        "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+        "execution_verified": true,
+        "cpu_fallback": false
+      },
+      "text_decoder": {
+        "backend": "vulkan",
+        "device_type": "gpu",
+        "device_name": "AMD Radeon 8060S Graphics (RADV STRIX_HALO)",
+        "execution_verified": true,
+        "cpu_fallback": false
+      }
+    },
+    "der": [
+      0.2936052423454971,
+      0.22725844036199894
+    ],
+    "cpwer": 0.1676056338028169,
+    "tcpwer": 0.18732394366197183,
+    "seconds": 21.858769472979475,
+    "tokens": 1032,
+    "review_reasons": []
+  }
+]

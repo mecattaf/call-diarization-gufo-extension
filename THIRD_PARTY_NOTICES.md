@@ -12,7 +12,9 @@ native dependency; none of its code is compiled into the module.
 `patches/nvidia_sdk_details.patch` modifies that NeMo-Speech.cpp revision. It
 adds C ABI 3 entry points that expose the SDK's existing native evidence
 (speaker activity, aligned words, encoder and decoder device verification)
-and cancellation. It is applied when the SDK is built (README "Build
+and cancellation. It also clears the idle decoder and its prompt cache
+between admissions for strict single-sequence inference without batching
+or drafting. It is applied when the SDK is built (README "Build
 requirements"; `nix/nemo-speech-cpp.nix`); the files it changes are the
 targets of its diff. NVIDIA's licence and NOTICE are retained in
 [LICENSE.nemo_speech_cpp](LICENSE.nemo_speech_cpp) and
