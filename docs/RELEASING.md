@@ -14,8 +14,8 @@ another account is not a fallback.
 ## Checklist
 
 1. **Evidence.** Write `docs/QUALITY.md` and the JSON artifacts from the
-   retained runs only. Update README "Results", the "Known to build" row
-   (Gufo, commit, API, date) and `grep -c 'TODO(release)' README.md` is 0.
+   retained runs only. Update README "Results" and the "Known to build" row
+   (version, Gufo commit, API, date).
    Scrub host paths, host names and personal names from the artifacts. No
    audio, transcript or weight file is committed; artifacts carry scores,
    receipts and SHA-256 values.
@@ -37,10 +37,17 @@ another account is not a fallback.
      as available;
    - build and run the CPU test (README "Tests");
    - serve the installed module from that host on a private loopback port
-     and send the overlap crop and the whole ES2004a fixture with the
-     post-call client's default prompt; score them as in QUALITY.md and
-     compare the responses with the production check. Record
-     `docs/artifacts/release-gpu-check.json`.
+     with the production options, and send the overlap crop, the whole ES2004a
+     fixture and the IS1009a holdout in that order (the production check's)
+     with the post-call client's default prompt, then the whole recording as a
+     new server's first request; score them as in QUALITY.md and compare the
+     responses with the production check. Accept only complete results with
+     verified GPU execution of encoder and decoder, DER within 0.2 points and
+     cpWER within 0.5 points;
+   - on the same build, check a request without `max_tokens`, the `json`,
+     `text` and `verbose_json` formats, `stream=true`, and `gufo transcribe`
+     with its default options. Record `docs/artifacts/release-gpu-check.json`.
+     The file of the release before keeps its version in its name.
 4. **Commit and push `main`.** Install by Git URL at that exact commit with
    `gufo extension install <repository>@<commit>`, then offline from a fresh
    clone, in fresh directories; record
@@ -53,13 +60,14 @@ another account is not a fallback.
    `git push origin vX.Y.Z`,
    `gh release create vX.Y.Z --title "call_diarization X.Y.Z" --notes-file <notes>`.
    The notes say what it is, the tested Gufo, the model revision, the hard
-   numbers, limits, and the install command with the full commit hash. Mark
-   a release that needs an unreleased Gufo as a pre-release. Verify the tag
-   and release author.
+   numbers, limits, and the install command with the full commit hash. Say so
+   when the release needs a Gufo built from `main`. Verify the tag and release
+   author.
 6. **Registry entry.** In the fork of `gufo-org/gufo-extension`, on a branch
    synced with upstream `main`, write `extensions/call_diarization.json`:
    name `call_diarization`, the public repository URL, license expression
-   `MIT AND Apache-2.0`, maintainer `@mecattaf`, version equal to
+   `MIT AND Apache-2.0`, maintainer `@mecattaf`, the catalogue fields
+   (`base_model`, `quantization`, `drafting`, `image_input`), version equal to
    `extension.json`, the full commit hash, the exact tree digest, the API
    floor, platform `linux` only, and concise notes grounded in the retained
    evidence. Run `tools/registry.py index`, `check` and
@@ -70,43 +78,19 @@ another account is not a fallback.
    digest), never a moved tag.
 8. **Pull request.** Rebase on upstream `main`, regenerate `index.json`, push
    to the fork and open one pull request touching exactly
-   `extensions/call_diarization.json` and `index.json`. While the floor names
-   an unmerged Gufo change, open it as a draft that says so in its first line.
-   Verify the author. A registry pull request is a submission, not a listing.
+   `extensions/call_diarization.json` and `index.json`. Verify the author. A
+   registry pull request is a submission, not a listing.
 
 Never edit a merged release in place. A fix gets a new source commit, a new
 version and a new reviewed release. Recompute the digest after the final
 source change; local untracked files alter the tree digest too.
 
-## 0.1.0 and gufo-org/gufo#1869
+## Gufo revision
 
-0.1.0 was built, installed and CPU-tested on Gufo built from
-gufo-org/gufo#1869 at `3758017e71d39a50ad4482646326c917f72013b9` (extension
-API 0.3.83). Its GPU check ran on the pull request's earlier head,
-`6362adcd758635978afb0c5e600fdab2ec37064e`, which differs only in Gufo's
-`CMakeLists.txt` (QUALITY.md section 2). **GPU re-qualification on the
-merged Gufo release has not been run yet.** Before the registry pull request
-leaves draft:
-
-1. wait for #1869 to merge and for a Gufo release that carries it; note its
-   extension API revision (the count of change records can move it from
-   0.3.83);
-2. set `api_version` to that revision, re-pin `flake.nix` to the merged
-   gufo-org/gufo revision, and update README "Status", "Install" and "Gufo
-   compatibility". This is a source change even when the number stays
-   0.3.83, so it is a patch release (0.1.1), not an edit of 0.1.0;
-3. repeat steps 3 to 7 above for 0.1.1 against that Gufo release,
-   including the GPU re-qualification in step 3 (serve, score and compare
-   with the production check), point the draft registry entry at 0.1.1, and
-   only then mark the pull request ready.
-
-### 0.1.1 so far
-
-gufo-org/gufo#1869 was rebased on gufo-org/gufo main and answered its review
-at `a7e85e603667b155819ff6c391d9f351961111e3` (extension API 0.3.96 there).
-The review added `AsrRunner::DefaultNewTokens()` and
-`TranscriptionResult::report_raw_model_text`, and the host now numbers
-segments. 0.1.1 overrides the first (21,624 tokens), sets the second, raises
-the floor to `>= 0.3.96` and pins that head in `flake.nix`. Steps 1 to 3
-above still apply once the pull request merges: the floor and the pin move
-to the merged revision, and 0.1.1 is tagged only then.
+Each release targets the latest Gufo: `api_version` is the extension API of
+the gufo-org/gufo revision it is built and tested on, `flake.nix` pins that
+revision, and README "Gufo compatibility" names it. 0.1.2 targets `main` at
+`e7b6c36e4227e13cd8a37883b9be7eee1d4d118e` (API 0.3.110). No tagged Gufo
+release carries that API yet, so the release notes and the registry entry say
+that a Gufo built from `main` is needed. When a tagged release carries it,
+the next release of this extension names that tag instead.

@@ -1,0 +1,98 @@
+{
+  "schema": "call_diarization.install-verification.v1",
+  "version": "0.1.2",
+  "commit": "6640b4d26af9d45d8725c558a37b0afede46374a",
+  "source": "https://github.com/mecattaf/call-diarization-gufo-extension",
+  "date": "2026-12-16",
+  "gufo": {
+    "source": "gufo-org/gufo main (unreleased), built with Nix as #sdk",
+    "commit": "e7b6c36e4227e13cd8a37883b9be7eee1d4d118e",
+    "extension_api": "0.3.110",
+    "build_id": "264d93aea9d851be9ad6f65397651a2b7a1bf715c4ffc98b13aaf5fcd7cb4407"
+  },
+  "nemo_speech_sdk": "nemo-speech-cpp 0.3.1-gufo-sdk3 (this flake's nemo-speech-cpp output; same store path as the production check)",
+  "paths": "each step ran in fresh directories with HOME set to an empty directory, without GPU access",
+  "warnings_note": "compiler_warnings counts compiler diagnostics. Each log also has the installer's notice that the source is not reviewed, and CMake policy CMP0218 warnings from Gufo's own cmake/GufoExtension.cmake.",
+  "install_by_url": {
+    "command": "CMAKE_PREFIX_PATH=<SDK> gufo extension install https://github.com/mecattaf/call-diarization-gufo-extension@6640b4d26af9d45d8725c558a37b0afede46374a --yes",
+    "rc": 0,
+    "seconds": 38,
+    "compiler_warnings": 0,
+    "module_sha256": "736397ab6939012d836baa5a3c36cc5e9d73202b71f676e8ec18f1a9d061b191",
+    "recorded_digest": "sha256:0587e9158f33821e47d20b4fdd484d4090b69fd3920858cc68672d18f3700269",
+    "diagnose_api": "0.3.110",
+    "diagnose_provider": {
+      "id": "nemotron-transcribe",
+      "extension": "call_diarization",
+      "available": true,
+      "reason": ""
+    }
+  },
+  "gpu_module": {
+    "what": "an earlier install by the same command; this module made the runs in release-gpu-check.json",
+    "rc": 0,
+    "seconds": 7,
+    "compiler_warnings": 0,
+    "module_sha256": "cdac33c50f7b3a4ddeab6ff535882169221bfadec7a6c9a739a8556ed0c189da",
+    "recorded_digest": "sha256:0587e9158f33821e47d20b4fdd484d4090b69fd3920858cc68672d18f3700269",
+    "diagnose_api": "0.3.110",
+    "diagnose_provider": {
+      "id": "nemotron-transcribe",
+      "extension": "call_diarization",
+      "available": true,
+      "reason": ""
+    }
+  },
+  "clean_clone": {
+    "head": "6640b4d26af9d45d8725c558a37b0afede46374a",
+    "changed_files": 0,
+    "registry_digest": "sha256:0587e9158f33821e47d20b4fdd484d4090b69fd3920858cc68672d18f3700269"
+  },
+  "install_offline": {
+    "command": "git clone <source> && git checkout --detach <commit>; CMAKE_PREFIX_PATH=<SDK> unshare -rn gufo extension install <clone> --yes",
+    "rc": 0,
+    "seconds": 14,
+    "compiler_warnings": 0,
+    "module_sha256": "978faefa055cc48d5aec5d4ba410972feb13f5ef0f786fc2dbb50c3eeaff9b97",
+    "recorded_digest": "sha256:0587e9158f33821e47d20b4fdd484d4090b69fd3920858cc68672d18f3700269",
+    "diagnose_api": "0.3.110",
+    "diagnose_provider": {
+      "id": "nemotron-transcribe",
+      "extension": "call_diarization",
+      "available": true,
+      "reason": ""
+    }
+  },
+  "install_non_nix_sdk": {
+    "command": "CMAKE_PREFIX_PATH=<SDK built by README's plain CMake commands> gufo extension install <clone> --yes",
+    "sdk": "built for 0.1.0 on 2026-12-10 and reused: the pinned commit, patch and commands have not changed",
+    "rc": 0,
+    "seconds": 7,
+    "compiler_warnings": 0,
+    "module_sha256": "495721c0a0c73339fc991a100f21bf32bf152f27213c19fdd726d967ce799360",
+    "recorded_digest": "sha256:0587e9158f33821e47d20b4fdd484d4090b69fd3920858cc68672d18f3700269",
+    "diagnose_api": "0.3.110",
+    "diagnose_provider": {
+      "id": "nemotron-transcribe",
+      "extension": "call_diarization",
+      "available": true,
+      "reason": ""
+    }
+  },
+  "flake_default": {
+    "command": "nix build <clone>#default; result/bin/gufo diagnose",
+    "rc": 0,
+    "diagnose_api": "0.3.110",
+    "provider_available": true
+  },
+  "cpu_test_from_clone": {
+    "command": "nix develop <gufo source at e7b6c36e>#checks.x86_64-linux.tests; cmake --preset cpu-test -DGUFO_EXTENSION_DIRS=<clone> -DGUFO_EXTENSIONS=call_diarization -DCMAKE_PREFIX_PATH=<SDK>; ctest -L cpu -R ^nemotron_transcribe[.]",
+    "rc": 0,
+    "models_lock_check_passed": true,
+    "warnings_naming_the_extension": 0,
+    "result": "100% tests passed out of 1",
+    "tests": {
+      "nemotron_transcribe.runner": "Passed"
+    }
+  }
+}

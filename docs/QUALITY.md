@@ -1,31 +1,29 @@
 # Quality
 
-What was measured for call_diarization 0.1.0, against what, and what was
-not. Every number here comes from a retained run and is recorded in a file
-under [artifacts/](artifacts/); each section names its file. The runs
+What was measured for call_diarization, on which version, against what, and
+what was not. Every number here comes from a retained run and is recorded in a
+file under [artifacts/](artifacts/); each section names its file. The runs
 themselves (audio, raw responses, logs) stayed on the qualification machine;
 the artifacts carry the scores, receipts and SHA-256 values, with host paths
 replaced by placeholders such as `<bench>` and `<models>`.
 
 In short: on the whole AMI ES2004a meeting, the provider found the four
 speakers with a 21.47% zero-collar DER and an 11.08% speaker-attributed word
-error rate (cpWER), in 78 s for 17.5 minutes of audio. On the IS1009a holdout,
-which was not used for any choice, it scored 24.62% and 21.51%. This release,
-installed with `gufo extension install` into Gufo built from
-gufo-org/gufo#1869 at its earlier head `6362adcd`, returned the same
-transcript, segments, words, speakers and scores as the production check when
-sent the same requests in the same order; sent as a new server's first
-request, the whole recording decoded 48 of its 2,560 words differently, with
-the same speaker segments. On the pull request's current head, `3758017e`, it
-was built, installed and CPU-tested; GPU re-qualification on the merged Gufo
-release has not been run yet (section 2). IQ4_NL was kept over Q8_0 and BF16
+error rate (cpWER). On the IS1009a holdout, which was not used for any choice,
+it scored 24.62% and 21.51%. Release 0.1.2, installed with
+`gufo extension install` into Gufo `main` at `e7b6c36e`, returned responses
+identical to the production check for all three recordings sent in the same
+order (section 2). The decoded words of a recording depend slightly on which
+requests the server handled before it: the whole meeting scored 11.08%, 11.12%
+and 11.68% cpWER in three positions. IQ4_NL was kept over Q8_0 and BF16
 decoders, which did not improve both fixtures (section 3). Microsoft's
 VibeVoice-ASR, measured the same way, was worse on every fixture and 3.7 to
 5.7 times slower (section 4).
 
 ## 1. Production check
 
-[artifacts/production-check.json](artifacts/production-check.json)
+[artifacts/production-check.json](artifacts/production-check.json), measured
+on 2026-12-10 with the development build that became 0.1.0.
 
 The fixtures are public AMI Meeting Corpus recordings, the headset mix
 (`Mix-Headset.wav`) at 16 kHz, four speakers each:
@@ -52,8 +50,8 @@ exactly as spoken."), `language=en`, `temperature=0`, an output budget of
 with this provider: NVIDIA's IQ4_NL decoder and F16 encoder at revision
 `6a0b4021f8a4d09d2cbc48ef27193564b0c21510`, context 73,728, default
 `callhome` speaker segments. That Gufo was 0.41.0 with the typed ASR result
-contract as a local patch (API 0.3.78 locally), the contract that
-gufo-org/gufo#1869 proposes upstream.
+contract as a local patch (API 0.3.78 locally), an earlier form of what
+gufo-org/gufo#1869 merged.
 
 | Recording | DER 0 / ±250 ms | JER 0 ms | cpWER | tcpWER | Speakers | Tokens | Time |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -72,81 +70,105 @@ fallback.
 ## 2. The release build
 
 [artifacts/release-gpu-check.json](artifacts/release-gpu-check.json),
-[artifacts/release-build.json](artifacts/release-build.json)
+[artifacts/install-verification-0.1.2.json](artifacts/install-verification-0.1.2.json),
+measured on 2026-12-16 with 0.1.2.
 
-This release tree was built and installed the way a user installs it, on
-the current head of gufo-org/gufo#1869, and served on the GPU from the pull
-request's earlier head:
-
-- **Host.** Gufo built from gufo-org/gufo#1869 at
-  `3758017e71d39a50ad4482646326c917f72013b9` with Nix (`#sdk`, the
-  documented module toolchain), reporting extension API 0.3.83.
-- **SDK.** `nix build .#nemo-speech-cpp` gave the same store path as the
-  SDK of the production check: the same NeMo-Speech.cpp commit, patch and
-  build.
-- **Install.** `CMAKE_PREFIX_PATH=<SDK> gufo extension install <tree> --yes`
-  into empty stores, three times: with the Nix SDK, with an SDK built by the
-  README's non-Nix commands, and with the network unshared. Each took 6 to 7
-  s, with no compiler warning, and `gufo diagnose` listed
-  `nemotron-transcribe` as available. The flake's `default` output, which runs
-  the same installer in a Nix build, also built.
-- **CPU test.** `nemotron_transcribe.runner` passed, built in a Gufo source
-  tree at the same commit; `tools/models/lock.py --check` passed.
-- **Install by URL.** After the push, commit `c909548` was installed with
-  `gufo extension install <repository>@<commit>` into empty directories
-  (8 s, no compiler warning; Gufo recorded the registry
-  digest of a clean clone), again from a fresh clone with the network
-  unshared, and its CPU test passed from that clone
-  ([artifacts/install-verification-0.1.0.json](artifacts/install-verification-0.1.0.json)).
-  The commit that adds this file was checked the same way; its release notes
-  have the result.
-- **GPU, on the earlier head.** The same steps had first been run on Gufo
-  built from the pull request's previous head,
-  `6362adcd758635978afb0c5e600fdab2ec37064e`, which differs from
-  `3758017e` only in Gufo's `CMakeLists.txt` (two of the pull request's own
-  tests are now also built on Windows). The module installed there, from
-  source files identical to this release's, was served from that host on a
-  private loopback port, with the same weights, context and server options
-  as production. The overlap crop and the whole ES2004a recording were sent
-  through the same client request function with the same default prompt
-  (checked by SHA-256), language and output budget.
+- **Host.** Gufo `main` at `e7b6c36e4227e13cd8a37883b9be7eee1d4d118e`, built
+  with Nix (`#sdk`), extension API 0.3.110.
+- **SDK.** This flake's `nemo-speech-cpp`: the same NeMo-Speech.cpp commit,
+  patch and store path as in the production check.
+- **Install.** Commit `6640b4d2` was installed by Git URL with
+  `gufo extension install` into an empty directory, and again from a clean
+  clone with the network unshared, with no compiler warning. `gufo diagnose`
+  lists `nemotron-transcribe` as available, and the CPU test passes. The
+  commits after it change only documentation and these records.
+- **GPU.** The module installed by URL was served on a private loopback port
+  with production's weights, context and server options. The requests carry the
+  production client's prompt (checked by SHA-256), language and output budget.
 
 | Server | Request | Response against production | DER 0 / ±250 ms | cpWER | tcpWER | Tokens | Time |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A, new | overlap crop | identical | 29.36% / 22.73% | 16.76% | 18.73% | 1,032 | 22.6 s |
-| B, new | whole | same segments, text differs | 21.47% / 13.74% | 11.12% | 13.76% | 3,667 | 77.8 s |
-| C, new | whole (repeat) | same as B | 21.47% / 13.74% | 11.12% | 13.76% | 3,667 | 91.3 s |
-| D, new | overlap crop | identical | 29.36% / 22.73% | 16.76% | 18.73% | 1,032 | 22.4 s |
-| D, second request | whole | identical | 21.47% / 13.74% | 11.08% | 13.80% | 3,658 | 79.3 s |
+| A | 1: overlap crop | identical | 29.36% / 22.73% | 16.76% | 18.73% | 1,032 | 23.5 s |
+| A | 2: whole | identical | 21.47% / 13.74% | 11.08% | 13.80% | 3,658 | 84.6 s |
+| A | 3: holdout | identical | 24.62% / 16.40% | 21.51% | 25.00% | 1,835 | 40.9 s |
+| A | 4: whole, no `max_tokens` | same segments, text differs | 21.47% / 13.74% | 11.68% | 14.10% | 3,666 | 82.8 s |
+| B | 1: whole | same segments, text differs | 21.47% / 13.74% | 11.12% | 13.76% | 3,667 | 84.1 s |
+| C | 1: whole, no `max_tokens` | same as B | 21.47% / 13.74% | 11.12% | 13.76% | 3,667 | 88.0 s |
+| D | 1 to 3: as on A | identical | as on A | as on A | as on A | as on A | 23.6, 84.0, 42.4 s |
+| D | 4: whole | same as A's fourth | 21.47% / 13.74% | 11.68% | 14.10% | 3,666 | 85.2 s |
 
-"Identical" means every field of the response: the text, the model's own
-tagged text, every segment and word with its times and speaker, the token
-count and the GPU provenance. Every run verified encoder and decoder GPU
-execution with no CPU fallback, and the client qualified every result. Each
-server was ready in 2.2 to 6.2 s with the weights in the page cache; times
-are the HTTP request.
+"Identical" means every field of the response that production also had: the
+text, the model's own tagged text, every segment and word with its times and
+speaker, the token count and the GPU provenance. Segments now also carry an
+`id`, equal to their position. Every run was complete, aligned every word, gave
+every word and segment a speaker, and verified the GPU execution of encoder and
+decoder with no CPU fallback. Servers were ready in 2.7 to 3.2 s with the
+weights in the page cache. Time is the HTTP request.
 
-The overlap crop matched production exactly. The whole recording sent as a
-server's first request kept the same 344 speaker segments and the same DER,
-but the decoded text differed in 39 places, mostly a word or two each (48 of
-2,560 words; 3,667 tokens against 3,658, cpWER 11.12% against 11.08%). A
-second new server (C) reproduced that response exactly, so the decode is
-deterministic for a given server history. Sent in the production check's
-order, the overlap crop and then the whole recording to one server (D), both
-responses were identical to production. The text of a request therefore
-depends on whether the server served an earlier one, and the speaker segments
-do not. The release build is not the cause: on server D it reproduced
-production exactly, and the request fields and prompt were checked equal to
-production's. One possible cause is that NeMo-Speech.cpp reuses its cached
-prompt prefix after the first request, computing that prefix differently; this
-was not tested.
+### `max_tokens`
 
-**Not run yet: GPU re-qualification on the merged Gufo release.** The module
-built on `3758017e` has not been run on the GPU, and no Gufo release
-carries gufo-org/gufo#1869 yet. Serving this release from the merged Gufo
-release and comparing it with the production check, as above, is a pending
-step before the extension's registry entry leaves draft
-([RELEASING.md](RELEASING.md)).
+Omitting it changes nothing. C's response is byte-identical to B's, and A's
+fourth to D's fourth. The provider's default, 21,624 tokens, is
+NeMo-Speech.cpp's own budget for the longest recording accepted (one hour), and
+NeMo-Speech.cpp lowers it to `6 × seconds + 24` for shorter audio.
+
+### The words depend on earlier requests
+
+The decoded words of a recording change slightly with what the server decoded
+before it. As a new server's first request the whole recording differs from
+production in 48 of 2,560 words, and as the fourth in 55. cpWER was 11.08%,
+11.12% and 11.68% in the three positions, so one score carries about 0.6
+points of this effect. Repeating an order repeats the words. The speaker
+segments come from the audio encoder and were the same in every run of this
+table for servers A to D; in one earlier repeat (`earlier_repeat` in the
+artifact), 2 of the 344 moved by one 10 ms frame.
+
+The cause is in the Vulkan backend (ggml) under NeMo-Speech.cpp, not in Gufo
+or this extension. A probe that uses only the SDK's own libllama sent one
+957-token text prompt to the same context several times
+(`decoder_history_probe` in the artifact):
+
+- After earlier prompts, the same prompt gives different logits, by up to 0.7
+  with the 512-token batch NeMo-Speech.cpp uses here. The released cache cells
+  still hold old data.
+- Clearing that data first gives bit-identical logits.
+- With ggml's cooperative-matrix shaders disabled
+  (`GGML_VK_DISABLE_COOPMAT=1`), the logits are bit-identical whatever came
+  before. Disabling flash attention or sparse attention does not do that.
+
+Server E ran this provider with that setting, as a control. The whole recording
+gave byte-identical responses as first and as third request, in the same time
+as before. The scores were not better:
+
+| Recording, without cooperative matrices | DER 0 / ±250 ms | cpWER | tcpWER | Time |
+| --- | --- | --- | --- | --- |
+| ES2004a whole | 21.45% / 13.76% | 11.38% | 13.87% | 87.0, 82.7 s |
+| ES2004a overlap crop | 29.26% / 22.69% | 17.32% | 18.87% | 24.2 s |
+| IS1009a holdout | 26.16% / 17.82% | 25.07% | 28.12% | 45.2 s |
+
+The release therefore keeps ggml's defaults. Setting the variable for the
+server is an option when repeatable words matter more. Whether ggml or the RADV
+driver is at fault was not determined.
+
+### Formats, streaming and the command line
+
+Checked on server A and with `gufo transcribe`, from the same installed module:
+
+- `verbose_json` has segment ids, provenance and `raw_model_text`; `json` (the
+  default) and `text` work.
+- `stream=true` on 60 s and 300 s of audio ends with one typed
+  `transcript.text.done` event, whose text equals the joined deltas.
+- Ten seconds of digital silence returns an empty transcript. NeMo-Speech.cpp
+  runs neither model for it, so the response has no provenance.
+- `max_tokens=20` stops after 20 tokens and is marked `incomplete`; 65,537 is
+  refused with status 400.
+- Two requests sent at once both complete. Their segments equal those of the
+  same clips sent alone; their words differ slightly.
+- `gufo transcribe` on a 20 s clip needs no option. 60 s at its default context
+  of 1,024 is refused ("audio and output need 1262 tokens, max_model_len is
+  1024") and works with `--context 4096`.
+- The model sometimes writes a literal `<think>` in its text: it did in the
+  20 s clip, and in none of the three recordings above.
 
 ## 3. Decoder and encoder precision
 
@@ -213,10 +235,78 @@ part of this release.
   telephone audio, more than four speakers, or languages other than English.
 - Audio longer than 1,049 s. The one-hour limit is the provider's input
   bound and the context's design point, not a measured length.
-- Other GPUs or Vulkan drivers, concurrent requests, and `--nemotron-speaker-segments native`.
-- How much the decoded text varies with server history beyond the one case
-  in section 2 (11.08% and 11.12% cpWER on the whole recording).
+- Other GPUs or Vulkan drivers, more than two requests at once, and
+  `--nemotron-speaker-segments native`.
+- The words of these recordings after request orders other than those in
+  section 2.
 - `gufo model install nemotron-3.5-transcribe`: the runs used an existing
   copy of the same files (sizes and SHA-256 values as in `models.lock.json`).
-- Any GPU run on Gufo at `3758017e` or after gufo-org/gufo#1869 merges
-  (section 2); RELEASING.md says what is repeated then.
+
+## 6. The 0.1.0 release build
+
+[artifacts/release-gpu-check-0.1.0.json](artifacts/release-gpu-check-0.1.0.json),
+[artifacts/release-build-0.1.0.json](artifacts/release-build-0.1.0.json),
+measured on 2026-12-10. 0.1.0 targeted the branch of gufo-org/gufo#1869 before
+it merged; section 2 replaces these results.
+
+The 0.1.0 tree was built and installed the way a user installs it, on the
+pull request's head of that day, and served on the GPU from its previous head:
+
+- **Host.** Gufo built from gufo-org/gufo#1869 at
+  `3758017e71d39a50ad4482646326c917f72013b9` with Nix (`#sdk`, the
+  documented module toolchain), reporting extension API 0.3.83.
+- **SDK.** `nix build .#nemo-speech-cpp` gave the same store path as the
+  SDK of the production check: the same NeMo-Speech.cpp commit, patch and
+  build.
+- **Install.** `CMAKE_PREFIX_PATH=<SDK> gufo extension install <tree> --yes`
+  into empty stores, three times: with the Nix SDK, with an SDK built by the
+  README's non-Nix commands, and with the network unshared. Each took 6 to 7
+  s, with no compiler warning, and `gufo diagnose` listed
+  `nemotron-transcribe` as available. The flake's `default` output, which runs
+  the same installer in a Nix build, also built.
+- **CPU test.** `nemotron_transcribe.runner` passed, built in a Gufo source
+  tree at the same commit; `tools/models/lock.py --check` passed.
+- **Install by URL.** After the push, commit `c909548` was installed with
+  `gufo extension install <repository>@<commit>` into empty directories
+  (8 s, no compiler warning; Gufo recorded the registry
+  digest of a clean clone), again from a fresh clone with the network
+  unshared, and its CPU test passed from that clone
+  ([artifacts/install-verification-0.1.0.json](artifacts/install-verification-0.1.0.json)).
+- **GPU, on the earlier head.** The same steps had first been run on Gufo
+  built from the pull request's previous head,
+  `6362adcd758635978afb0c5e600fdab2ec37064e`, which differs from
+  `3758017e` only in Gufo's `CMakeLists.txt` (two of the pull request's own
+  tests are now also built on Windows). The module installed there, from
+  source files identical to 0.1.0's, was served from that host on a
+  private loopback port, with the same weights, context and server options
+  as production. The overlap crop and the whole ES2004a recording were sent
+  through the same client request function with the same default prompt
+  (checked by SHA-256), language and output budget.
+
+| Server | Request | Response against production | DER 0 / ±250 ms | cpWER | tcpWER | Tokens | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A, new | overlap crop | identical | 29.36% / 22.73% | 16.76% | 18.73% | 1,032 | 22.6 s |
+| B, new | whole | same segments, text differs | 21.47% / 13.74% | 11.12% | 13.76% | 3,667 | 77.8 s |
+| C, new | whole (repeat) | same as B | 21.47% / 13.74% | 11.12% | 13.76% | 3,667 | 91.3 s |
+| D, new | overlap crop | identical | 29.36% / 22.73% | 16.76% | 18.73% | 1,032 | 22.4 s |
+| D, second request | whole | identical | 21.47% / 13.74% | 11.08% | 13.80% | 3,658 | 79.3 s |
+
+"Identical" means every field of the response: the text, the model's own
+tagged text, every segment and word with its times and speaker, the token
+count and the GPU provenance. Every run verified encoder and decoder GPU
+execution with no CPU fallback, and the client qualified every result. Each
+server was ready in 2.2 to 6.2 s with the weights in the page cache; times
+are the HTTP request.
+
+The overlap crop matched production exactly. The whole recording sent as a
+server's first request kept the same 344 speaker segments and the same DER,
+but the decoded text differed in 39 places, mostly a word or two each (48 of
+2,560 words; 3,667 tokens against 3,658, cpWER 11.12% against 11.08%). A
+second new server (C) reproduced that response exactly, so the decode is
+deterministic for a given server history. Sent in the production check's
+order, the overlap crop and then the whole recording to one server (D), both
+responses were identical to production. The text of a request therefore
+depends on whether the server served an earlier one, and the speaker segments
+do not. The release build is not the cause: on server D it reproduced
+production exactly, and the request fields and prompt were checked equal to
+production's. Section 2 has the cause.
