@@ -1,0 +1,47 @@
+{
+  "first": {
+    "sha256": "f496226eee9f6b6dcade8c1fe07ce339a5a29cc62f78b65a9d65f75c988bf8ad",
+    "seconds": 84.28585678199306,
+    "der": [
+      0.2147363633410223,
+      0.13742542035798314
+    ],
+    "cpwer": 0.11119487372785526
+  },
+  "checks": {
+    "verbose_json": true,
+    "segment ids": true,
+    "X-Gufo-ASR-Backend": true,
+    "provenance": true,
+    "raw_model_text": true,
+    "json": true,
+    "default format is json": true,
+    "text": true,
+    "stream-60s ends with transcript.text.done": true,
+    "stream-60s deltas join to the final text": true,
+    "stream-60s done is typed": true,
+    "stream text equals verbose_json": true,
+    "stream-300s ends with transcript.text.done": true,
+    "stream-300s deltas join to the final text": true,
+    "stream-300s done is typed": true,
+    "silence is an empty transcript": true,
+    "explicit max_tokens bounds the decode and is reported incomplete": true,
+    "max_tokens over the maximum is 400": true,
+    "two requests at once both complete": true
+  },
+  "parallel_text_equals_serial": {
+    "parallel-20s": true,
+    "parallel-60s": true
+  },
+  "parallel_segments_equal_serial": {
+    "parallel-20s": true,
+    "parallel-60s": true
+  },
+  "cli": {
+    "schema": "gufo.transcription.v1",
+    "duration": 20,
+    "generated_tokens": 121,
+    "alignment_status": "aligned",
+    "complete_text": true
+  }
+}

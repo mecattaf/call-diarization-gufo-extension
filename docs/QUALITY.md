@@ -196,8 +196,15 @@ Each repeated pair was byte-identical. Positions 2 and 4 also matched
 server B's first request byte for byte. Against the original production
 order the whole meeting changed by +0.04 percentage points of cpWER
 and the holdout by +0.37. Both stayed within the 0.5 point tolerance.
-This is one sequence on one GPU. It does not establish repeatability on
-other hardware or for concurrent decoding.
+
+On a [fresh server with the reset](artifacts/decoder-reset-contracts.json),
+the first request for the whole meeting returned the same bytes as positions
+2 and 4. All 19 response checks passed, including silence, token limits and
+the streams for 60 and 300 seconds. The 20 and 60 second clips sent together
+gave the same text and segments as each clip sent alone. The server
+serializes those decodes. The CLI returned nonempty JSON transcription on
+the 20 second clip with its default context and token budget. These runs
+cover one GPU, with no change to the driver or Vulkan settings.
 
 ## 3. Decoder and encoder precision
 
