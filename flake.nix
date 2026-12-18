@@ -1,8 +1,7 @@
 {
   description = "call_diarization: speaker-attributed transcription with NVIDIA Nemotron 3.5 Transcribe, as a Gufo extension";
-  # The Gufo revision this release is built and tested on (extension API
-  # 0.3.110).
-  inputs.gufo.url = "github:gufo-org/gufo/e7b6c36e4227e13cd8a37883b9be7eee1d4d118e";
+  # Default host for this release. The manifest lists the supported SDK range.
+  inputs.gufo.url = "github:gufo-org/gufo/c543aa5245a3a2a04f725e34dc98f5685c793cc0";
   inputs.nixpkgs.follows = "gufo/nixpkgs";
   nixConfig = {
     extra-substituters = [ "https://gufo.cachix.org" ];

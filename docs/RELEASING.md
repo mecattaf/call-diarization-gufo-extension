@@ -87,10 +87,9 @@ source change; local untracked files alter the tree digest too.
 
 ## Gufo revision
 
-Each release targets the latest Gufo: `api_version` is the extension API of
-the gufo-org/gufo revision it is built and tested on, `flake.nix` pins that
-revision, and README "Gufo compatibility" names it. 0.1.2 targets `main` at
-`e7b6c36e4227e13cd8a37883b9be7eee1d4d118e` (API 0.3.110). No tagged Gufo
-release carries that API yet, so the release notes and the registry entry say
-that a Gufo built from `main` is needed. When a tagged release carries it,
-the next release of this extension names that tag instead.
+Keep `api_version` at the minimum required extension API. Record the
+pinned build revision and any additional builds on current Gufo in the
+README under “Gufo compatibility”. Version 0.1.3 pins Gufo `c543aa52`
+(API 0.3.114) and keeps the 0.3.110 floor tested on `e7b6c36e`.
+The SDK uses only supported extension headers. A new API revision alone
+does not require a new release.

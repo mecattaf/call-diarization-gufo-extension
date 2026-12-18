@@ -1,0 +1,32 @@
+{
+  "version": "0.1.3",
+  "date": "2026-12-18",
+  "gufo": "c543aa5245a3a2a04f725e34dc98f5685c793cc0",
+  "extension_api": "0.3.114",
+  "platform": "Linux x86_64 gfx1151",
+  "fixture_seconds": 30,
+  "endpoint": "POST /v1/audio/transcriptions",
+  "provider": "nemotron-transcribe",
+  "backend": "Vulkan",
+  "cpu_runner_test_passed": true,
+  "context": 4096,
+  "order": [
+    "verbose_json",
+    "diarized_json",
+    "verbose_json"
+  ],
+  "verbose_segments": 10,
+  "verbose_words": 54,
+  "diarized_segments": 54,
+  "attributed_speakers": 3,
+  "diarization_status": "complete",
+  "alignment_status": "aligned",
+  "verbose_replay_equal": [
+    "text",
+    "segments",
+    "words",
+    "generated_tokens"
+  ],
+  "encoder_and_decoder_gpu_verified": true,
+  "cpu_fallback": false
+}

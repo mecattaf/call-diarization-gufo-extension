@@ -12,15 +12,21 @@ within one recording.
 
 ## Status
 
-0.1.2. It needs extension API 0.3.110 or later, which means **a Gufo built
-from `main`** at `e7b6c36e` or newer: no tagged Gufo release carries that API
-yet (the latest, v0.42.0, is API 0.3.92). See
+0.1.3 names the patched SDK in the manifest and narrows the provider's
+artifact key. The runner, SDK patch and model pins are unchanged from
+0.1.2. Build with Gufo extension API **0.3.110** or later. See
 [Gufo compatibility](#gufo-compatibility).
 
 Tested on one machine type: AMD Strix Halo (Radeon 8060S, Mesa RADV Vulkan
 driver), Linux x86-64.
 
 ## Results
+
+The [0.1.3 smoke test](docs/artifacts/review-0.1.3.json) used one 30-second
+recording on Gufo `c543aa52`. The diarized response returned 54 labeled
+words across three speakers. The verbose response had identical text,
+segments and word timings before and after that request. The longer
+meeting evaluations below used earlier builds.
 
 Speaker error and word error on public AMI meeting recordings, four speakers
 each, with no speaker count given to the model. Each fixture is scored with
@@ -45,7 +51,7 @@ The original [0.1.2 candidate](https://github.com/mecattaf/call-diarization-gufo
 repeated the production scores in the original order, but the whole
 meeting varied from 11.08% to 11.68% cpWER in other positions.
 
-**This branch tests an SDK fix.** Rebuild NeMo-Speech.cpp from this
+**The 0.1.2 release includes a decoder reset.** Rebuild NeMo-Speech.cpp from this
 checkout with the updated patch. Reusing an earlier ABI 3 library will
 miss the fix. On one server the whole meeting now returned identical
 bytes twice (11.12% cpWER). The holdout scored 21.88% instead of 21.51%.
@@ -62,7 +68,7 @@ NeMo-Speech.cpp SDK ([Build requirements](#build-requirements)), and install
 the extension with CMake pointed at that SDK:
 
 ```sh
-nix profile install github:gufo-org/gufo/e7b6c36e4227e13cd8a37883b9be7eee1d4d118e#sdk
+nix profile install github:gufo-org/gufo/c543aa5245a3a2a04f725e34dc98f5685c793cc0#sdk
 sdk=$(nix build --no-link --print-out-paths .#nemo-speech-cpp)
 CMAKE_PREFIX_PATH=$sdk gufo extension install "$PWD"
 gufo model install nemotron-3.5-transcribe
@@ -98,9 +104,10 @@ compilers.
 - `extension.cmake` finds it with
   `find_package(NeMoSpeech 0.3.1 EXACT CONFIG REQUIRED COMPONENTS ASR)`, so
   configure stops with CMake's message if it is missing. Gufo's SDK does not
-  record it; pass its prefix in `CMAKE_PREFIX_PATH`. Gufo's manifest
-  `packages` field resolves only pkg-config modules, so `extension.json` does
-  not list it.
+  record it. Pass its prefix in `CMAKE_PREFIX_PATH`. In `extension.json`,
+  `packages[].nix` names this flake's `nemo-speech-cpp` output. Gufo
+  resolves `packages[].pkg_config` at configure time, but the SDK exports
+  a CMake package and has no corresponding pkg-config module.
 - At run time, a Vulkan driver for the GPU. Nothing else beyond Gufo's own
   dependencies; the build downloads nothing.
 
@@ -223,9 +230,8 @@ gufo transcribe --model nemotron-3.5-transcribe --context 73728 \
 
 ## Gufo compatibility
 
-The `api_version` in `extension.json` is `>= 0.3.110`, the extension API of
-the Gufo revision this release is built and tested on. It is a floor only:
-later 0.3 revisions only add promised API. The extension returns the timed
+The `api_version` in `extension.json` is `>= 0.3.110`, the minimum tested
+API. The flake pins Gufo `c543aa52` (API 0.3.114). The extension returns the timed
 speaker results of
 [gufo-org/gufo#1869](https://github.com/gufo-org/gufo/pull/1869), merged on
 2026-12-13. Until a tagged Gufo release carries API 0.3.110, build or install
@@ -236,10 +242,20 @@ It includes only promised headers (`<gufo/ext/asr.hpp>`, `audio.hpp`,
 `gufo_ext_runtime`, `gufo_ext_core`, `Threads::Threads` and
 `NeMoSpeech::ASR`. No experimental header is used.
 
+The artifact key `gguf:nemotron_h_moe:transcribe` distinguishes this
+provider from other ASR providers using the same architecture. Gufo
+checks key conflicts within each capability when installing modules.
+For automatic ASR selection it calls provider probes in registration
+order. [This probe](src/runner.cpp) requires `general.architecture` equal
+to `nemotron_h_moe` and `nemo_speech.speech_model` containing
+`Transcribe`. Resolution also checks that the named encoder is a file
+beside the decoder.
+
 Known to build:
 
-| Version | Gufo | API | Date |
+| Version | Gufo | API | Verification |
 | --- | --- | --- | --- |
+| 0.1.3 | `e7b6c36e` and `c543aa52` | 0.3.110 and 0.3.114 | Offline SDK installation and provider discovery on both revisions. CPU runner tests on `c543aa52`. |
 | 0.1.2 | `main` at `e7b6c36e4227e13cd8a37883b9be7eee1d4d118e` (unreleased) | 0.3.110 | 2026-12-16: installed with `gufo extension install`, CPU test passed, qualified on the GPU ([QUALITY.md](docs/QUALITY.md#2-the-release-build)) |
 
 0.1.0 and 0.1.1 were pre-releases for development branches of #1869 and are
@@ -257,7 +273,7 @@ model. Build it in a Gufo source tree of the tested commit, inside its test
 environment:
 
 ```sh
-nix develop github:gufo-org/gufo/e7b6c36e4227e13cd8a37883b9be7eee1d4d118e#checks.x86_64-linux.tests
+nix develop github:gufo-org/gufo/c543aa5245a3a2a04f725e34dc98f5685c793cc0#checks.x86_64-linux.tests
 # then, in that shell, from the Gufo source tree:
 for input in $nativeBuildInputs; do   # the environment's XRT, which Gufo's configure looks for
   [ -d "$input/opt/xilinx/xrt" ] && export XILINX_XRT="$input/opt/xilinx/xrt"

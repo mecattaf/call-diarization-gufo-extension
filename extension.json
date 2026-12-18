@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "call_diarization",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "api_version": ">= 0.3.110",
   "entry": "call_diarization_register",
   "registration_target": "gufo_call_diarization",
@@ -14,7 +14,7 @@
       "id": "nemotron-transcribe",
       "capability": "speech_recognition",
       "keys": [
-        "gguf:nemotron_h_moe"
+        "gguf:nemotron_h_moe:transcribe"
       ],
       "model_ids": [
         "nemotron-3.5-transcribe"
@@ -37,7 +37,11 @@
       "role": "test"
     }
   },
-  "packages": [],
+  "packages": [
+    {
+      "nix": "nemo-speech-cpp"
+    }
+  ],
   "options": [
     {
       "name": "--nemotron-speaker-segments",
