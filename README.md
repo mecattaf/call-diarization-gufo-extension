@@ -209,6 +209,12 @@ gufo transcribe --model nemotron-3.5-transcribe --context 73728 \
   --language en --format json call.wav
 ```
 
+## Single-speaker captions
+
+Use the [word caption guide](docs/CAPTIONS.md) to review aligned words
+and burn highlights into a portrait video with FFmpeg. The [example](examples/word_captions.py)
+reads verbose JSON locally and needs only the Python standard library.
+
 ## Limits
 
 - **One recording of at most one hour** (3,600 s) per request. Longer audio
