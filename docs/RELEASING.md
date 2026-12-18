@@ -44,6 +44,11 @@ another account is not a fallback.
      responses with the production check. Accept only complete results with
      verified GPU execution of encoder and decoder, DER within 0.2 points and
      cpWER within 0.5 points;
+   - run the [call response checks](CALLS.md#reproduce-the-response-checks)
+     on a short voiced clip. Reject a reserved token in the prompt and
+     language separately. Confirm the next request still succeeds on the
+     same process. For the long replay report text, attribution and timing
+     differences separately, even if the aggregate scores match.
    - on the same build, check a request without `max_tokens`, the `json`,
      `text` and `verbose_json` formats, `stream=true`, and `gufo transcribe`
      with its default options. Record `docs/artifacts/release-gpu-check.json`.
@@ -89,7 +94,7 @@ source change; local untracked files alter the tree digest too.
 
 Keep `api_version` at the minimum required extension API. Record the
 pinned build revision and any additional builds on current Gufo in the
-README under “Gufo compatibility”. Version 0.1.3 pins Gufo `c543aa52`
+README under “Gufo compatibility”. The 0.1.4 candidate pins Gufo `c543aa52`
 (API 0.3.114) and keeps the 0.3.110 floor tested on `e7b6c36e`.
 The SDK uses only supported extension headers. A new API revision alone
 does not require a new release.

@@ -12,9 +12,11 @@ within one recording.
 
 ## Status
 
-0.1.3 names the patched SDK in the manifest and narrows the provider's
-artifact key. The runner, SDK patch and model pins are unchanged from
-0.1.2. Build with Gufo extension API **0.3.110** or later. See
+This 0.1.4 candidate distinguishes invalid requests from SDK failures.
+Rebuild NeMo-Speech.cpp with this checkout's patch even if an earlier ABI 3
+library is installed. It adds the `NEMO_SPEECH_ASR_ERROR_INVALID_REQUEST`
+status without changing the layout of any C structure.
+Build with Gufo extension API **0.3.110** or later. See
 [Gufo compatibility](#gufo-compatibility).
 
 Tested on one machine type: AMD Strix Halo (Radeon 8060S, Mesa RADV Vulkan
@@ -22,11 +24,15 @@ driver), Linux x86-64.
 
 ## Results
 
-The [0.1.3 smoke test](docs/artifacts/review-0.1.3.json) used one 30-second
-recording on Gufo `c543aa52`. The diarized response returned 54 labeled
-words across three speakers. The verbose response had identical text,
-segments and word timings before and after that request. The longer
-meeting evaluations below used earlier builds.
+The [0.1.4 candidate checks](docs/artifacts/request-errors-0.1.4.json) on
+2026-12-18 reproduced the [0.1.2 decoder-reset responses](docs/artifacts/decoder-reset.json)
+byte for byte on the first pass through all three fixtures. On the fourth
+request ES2004a kept every word and speaker assignment. One word ended
+10 ms earlier and two activity intervals changed near the end. See the
+[replay comparison](docs/QUALITY.md#request-errors-and-replay).
+On the [Gufo #2147](https://github.com/gufo-org/gufo/pull/2147)
+host, five rejected inputs each left the next valid transcript, activity,
+words and token count unchanged.
 
 Speaker error and word error on public AMI meeting recordings, four speakers
 each, with no speaker count given to the model. Each fixture is scored with
@@ -37,15 +43,14 @@ word within 5 s of the reference time).
 
 | Recording | Length | DER (0 / ±250 ms) | cpWER | tcpWER | Time |
 | --- | --- | --- | --- | --- | --- |
-| AMI ES2004a, whole | 1,049 s | 21.47% / 13.74% | 11.08% | 13.80% | 78 s |
-| AMI IS1009a, 600 s (holdout) | 600 s | 24.62% / 16.40% | 21.51% | 25.00% | 39 s |
-| AMI ES2004a, 300 s overlap crop | 300 s | 29.36% / 22.73% | 16.76% | 18.73% | 26 s |
+| AMI ES2004a, whole | 1,049 s | 21.47% / 13.74% | 11.12% | 13.76% | 78 s |
+| AMI IS1009a, 600 s (holdout) | 600 s | 24.62% / 16.40% | 21.88% | 24.41% | 40 s |
+| AMI ES2004a, 300 s overlap crop | 300 s | 29.36% / 22.73% | 16.76% | 18.73% | 23 s |
 
-These are the production check: the provider behind an HTTP client and a
-demand-loading proxy, NVIDIA's IQ4_NL decoder with its F16 encoder, context
-73,728 tokens. Every run verified that the audio encoder and the text decoder
-executed on the GPU, with no CPU fallback. Time is the HTTP request; the
-overlap crop ran first and includes loading the model on demand.
+These are single HTTP requests on Gufo `e558d329`, context 73,728, on one
+Strix Halo. The overlap crop ran first. The encoder and decoder both
+reported verified Vulkan execution without CPU fallback. The crop is part
+of ES2004a, so there are two independent meetings.
 
 The original [0.1.2 candidate](https://github.com/mecattaf/call-diarization-gufo-extension/commit/ed26d1d6f2bd7d0e7cc28073f85a9abfc8e3cce9)
 repeated the production scores in the original order, but the whole
@@ -138,11 +143,14 @@ grep -Fx '#define NEMO_SPEECH_ASR_SDK_ABI_VERSION 3' "$PREFIX/include/nemo_speec
 
 These are the options of the Nix recipe. They were run as written with GCC
 16.2.0, CMake 4.4.4 and Ninja 1.13.2; the installed public headers were
-identical to the Nix SDK's
-([release-build-0.1.0.json](docs/artifacts/release-build-0.1.0.json); the
-recipe has not changed since).
+identical to the Nix SDK's in that [earlier build](docs/artifacts/release-build-0.1.0.json).
+For this candidate check that the installed header contains
+`NEMO_SPEECH_ASR_ERROR_INVALID_REQUEST` as well as the ABI 3 marker.
 
 ## Use
+
+See the [call diarization reference](docs/CALLS.md) for the response
+contract and an offline checker for both word and utterance providers.
 
 ```sh
 gufo serve --port 8080 asr --model nemotron-3.5-transcribe --context 73728
@@ -183,6 +191,11 @@ smoothing (onset/offset thresholds, minimum durations, padding) to the
 speaker encoder's 10 ms activity; `native` keeps the encoder's plain
 0.5-threshold intervals. Words and their speakers are the same in both.
 
+With `response_format=diarized_json`, Gufo returns the text and one segment
+per labeled word, preserving the original interval. Use `verbose_json` for
+native activity, including overlaps. The diarized stream sends these word
+segments before the final `transcript.text.done` event.
+
 `response_format` may also be `json` (the default, text only) or `text`, and
 `stream=true` sends the text as it is decoded, then a
 `transcript.text.done` event with the `verbose_json` fields.
@@ -194,6 +207,15 @@ it cuts short is marked `incomplete`. Without `prompt`, the provider uses
 NeMo-Speech.cpp's default instruction; with one, it asks for a speaker-tagged
 transcript and appends the prompt as context terms. A `language` is passed to
 the model.
+
+With [Gufo #2147](https://github.com/gufo-org/gufo/pull/2147), invalid prompt
+or language fields and requests that exceed the decoder context return HTTP
+400 with code `invalid_transcription_request`. An open stream reports the
+same code in its error event. Earlier hosts report these provider failures
+as `500 transcription_failed`. Undecodable audio keeps `invalid_audio_input`.
+The SDK uses its own tokenizer and prompt rules. It accepts native speaker
+tags and rejects chat control tokens. Both text fields reject embedded NUL
+bytes before calling the C API.
 
 The audio and its output budget must fit `--context`: 18.5 tokens per second
 of audio plus 152. 73,728 covers the one-hour limit; Gufo's defaults cover 213
@@ -234,8 +256,7 @@ The `api_version` in `extension.json` is `>= 0.3.110`, the minimum tested
 API. The flake pins Gufo `c543aa52` (API 0.3.114). The extension returns the timed
 speaker results of
 [gufo-org/gufo#1869](https://github.com/gufo-org/gufo/pull/1869), merged on
-2026-12-13. Until a tagged Gufo release carries API 0.3.110, build or install
-Gufo from `main`.
+2026-12-13. The new request classification is optional at build time.
 
 It includes only promised headers (`<gufo/ext/asr.hpp>`, `audio.hpp`,
 `gguf_reader.hpp`, `registry.hpp` and its generated constants) and links only
@@ -255,6 +276,7 @@ Known to build:
 
 | Version | Gufo | API | Verification |
 | --- | --- | --- | --- |
+| 0.1.4 candidate | `e7b6c36e` through `c543aa52` and Gufo #2147 at `e558d329` | 0.3.110 through 0.3.115 | Offline installation and discovery on all six SDKs. GPU recovery on the last two. |
 | 0.1.3 | `e7b6c36e` and `c543aa52` | 0.3.110 and 0.3.114 | Offline SDK installation and provider discovery on both revisions. CPU runner tests on `c543aa52`. |
 | 0.1.2 | `main` at `e7b6c36e4227e13cd8a37883b9be7eee1d4d118e` (unreleased) | 0.3.110 | 2026-12-16: installed with `gufo extension install`, CPU test passed, qualified on the GPU ([QUALITY.md](docs/QUALITY.md#2-the-release-build)) |
 
@@ -268,8 +290,8 @@ label `cpu`). It links the runner against a fake implementation of the same
 C ABI 3 and checks option forwarding, overlapping speaker activity, words and
 their speakers, output-budget completion, partial alignment, missing
 speakers, timestamps the SDK cannot deliver, silence, invalid audio, refused
-GPU evidence and cancellation. It needs the SDK's headers, not a GPU or a
-model. Build it in a Gufo source tree of the tested commit, inside its test
+GPU evidence, request rejection, recovery and cancellation. It needs the
+SDK's headers and runs without a GPU or a model. Build it in a Gufo source tree of the tested commit, inside its test
 environment:
 
 ```sh

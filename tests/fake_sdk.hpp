@@ -1,5 +1,6 @@
 #pragma once
 
+#include <nemo_speech/asr.h>
 #include <cstdint>
 #include <string>
 
@@ -27,6 +28,7 @@ struct State {
   int activity_calls{0};
   int postprocess_calls{0};
   int calls{0};
+  nemo_speech_asr_status status{NEMO_SPEECH_ASR_OK};
   std::uint64_t output_cap{0};
   int context{0};
   bool strict{false};

@@ -1,0 +1,723 @@
+{
+  "date": "2026-12-18",
+  "version": "0.1.4 candidate",
+  "gufo": {
+    "current": "c543aa5245a3a2a04f725e34dc98f5685c793cc0",
+    "candidate": "e558d3291a34a98d224abbb7d877ca69af92120d"
+  },
+  "device": "Linux x86_64 gfx1151 RADV",
+  "sdk": "NeMo-Speech.cpp abb0523d with the request status patch",
+  "api_revisions": [
+    "0.3.110",
+    "0.3.111",
+    "0.3.112",
+    "0.3.113",
+    "0.3.114",
+    "0.3.115"
+  ],
+  "recovery": {
+    "clip_seconds": 30,
+    "context": 4096,
+    "fields": [
+      "text",
+      "raw_model_text",
+      "segments",
+      "words",
+      "generated_tokens"
+    ],
+    "runs": [
+      {
+        "api": "0.3.115",
+        "verbose_fields_sha256": "11089d33137f5bf911b36b40301ee82f63482f5874f69743667b3a011a67dc92",
+        "segments": 10,
+        "words": 54,
+        "generated_tokens": 80,
+        "checks": [
+          {
+            "field": "prompt",
+            "status": 400,
+            "code": "invalid_transcription_request",
+            "sse_code": "invalid_transcription_request",
+            "verbose_replay_equal": true
+          },
+          {
+            "field": "language_only",
+            "status": 400,
+            "code": "invalid_transcription_request",
+            "sse_code": "invalid_transcription_request",
+            "verbose_replay_equal": true
+          },
+          {
+            "field": "duplicate_locator",
+            "status": 400,
+            "code": "invalid_transcription_request",
+            "sse_code": "invalid_transcription_request",
+            "verbose_replay_equal": true
+          },
+          {
+            "field": "nul",
+            "status": 400,
+            "code": "invalid_transcription_request",
+            "sse_code": "invalid_transcription_request",
+            "verbose_replay_equal": true
+          },
+          {
+            "field": "context_limit",
+            "status": 400,
+            "code": "invalid_transcription_request",
+            "sse_code": "invalid_transcription_request",
+            "verbose_replay_equal": true
+          }
+        ],
+        "diarized": "complete",
+        "speakers": 3,
+        "rows": 54,
+        "invalid_audio": 400,
+        "invalid_max_tokens": 400,
+        "final_replay": true,
+        "stream": true
+      },
+      {
+        "api": "0.3.114",
+        "verbose_fields_sha256": "11089d33137f5bf911b36b40301ee82f63482f5874f69743667b3a011a67dc92",
+        "segments": 10,
+        "words": 54,
+        "generated_tokens": 80,
+        "checks": [
+          {
+            "field": "prompt",
+            "status": 500,
+            "code": "transcription_failed",
+            "sse_code": "transcription_failed",
+            "verbose_replay_equal": true
+          },
+          {
+            "field": "language_only",
+            "status": 500,
+            "code": "transcription_failed",
+            "sse_code": "transcription_failed",
+            "verbose_replay_equal": true
+          },
+          {
+            "field": "duplicate_locator",
+            "status": 500,
+            "code": "transcription_failed",
+            "sse_code": "transcription_failed",
+            "verbose_replay_equal": true
+          },
+          {
+            "field": "nul",
+            "status": 500,
+            "code": "transcription_failed",
+            "sse_code": "transcription_failed",
+            "verbose_replay_equal": true
+          },
+          {
+            "field": "context_limit",
+            "status": 500,
+            "code": "transcription_failed",
+            "sse_code": "transcription_failed",
+            "verbose_replay_equal": true
+          }
+        ],
+        "diarized": "complete",
+        "speakers": 3,
+        "rows": 54,
+        "invalid_audio": 400,
+        "invalid_max_tokens": 400,
+        "final_replay": true,
+        "stream": true
+      }
+    ]
+  },
+  "ami": {
+    "api": "0.3.115",
+    "context": 73728,
+    "baseline": "decoder-reset.json",
+    "order": [
+      {
+        "fixture": "overlap",
+        "tokens": 1032,
+        "words": 690,
+        "segments": 108,
+        "speakers": 4,
+        "unattributed": 0,
+        "cpwer": 0.1676056338028169,
+        "tcpwer": 0.18732394366197183,
+        "der": [
+          0.2936052423454971,
+          0.22725844036199894
+        ],
+        "http_seconds": 22.540041345986538,
+        "body_sha256": "ece15a92c283b05a3ed9c9c9548b159bd8d4e4e5d4734d7080ff8f2ae48915f4",
+        "overlapping_rows": 45,
+        "baseline_exact": true,
+        "gpu_verified": true,
+        "omit_max_tokens": false,
+        "audio_sha256": "f4e64336510ce0076a8e313527d48737d0e952d3a262589823bac14c7acb922f",
+        "duration": 300.0
+      },
+      {
+        "fixture": "whole",
+        "tokens": 3667,
+        "words": 2560,
+        "segments": 344,
+        "speakers": 4,
+        "unattributed": 0,
+        "cpwer": 0.11119487372785526,
+        "tcpwer": 0.1375800980022616,
+        "der": [
+          0.2147363633410223,
+          0.13742542035798314
+        ],
+        "http_seconds": 77.74418630299624,
+        "body_sha256": "f496226eee9f6b6dcade8c1fe07ce339a5a29cc62f78b65a9d65f75c988bf8ad",
+        "overlapping_rows": 180,
+        "baseline_exact": true,
+        "gpu_verified": true,
+        "omit_max_tokens": false,
+        "audio_sha256": "3e2560b19bee6952c7c7ce041b0f1ea8a7ea9468044c4eea79d2a2c67e24ab0f",
+        "duration": 1049.3546875
+      },
+      {
+        "fixture": "heldout",
+        "tokens": 1848,
+        "words": 1303,
+        "segments": 141,
+        "speakers": 4,
+        "unattributed": 0,
+        "cpwer": 0.21884272997032642,
+        "tcpwer": 0.24406528189910978,
+        "der": [
+          0.24615192974442882,
+          0.16404036429053243
+        ],
+        "http_seconds": 39.65418243303429,
+        "body_sha256": "e9f7fbb3a28d7315b1cc85ea0e75c517ae0adea90f06cf73a5bd58a09f762b94",
+        "overlapping_rows": 68,
+        "baseline_exact": true,
+        "gpu_verified": true,
+        "omit_max_tokens": false,
+        "audio_sha256": "60f57701505cc0866785fa49393e22ff267e10c31ae348ab9ffba614e21b236b",
+        "duration": 600.0
+      },
+      {
+        "fixture": "whole",
+        "tokens": 3667,
+        "words": 2560,
+        "segments": 343,
+        "speakers": 4,
+        "unattributed": 0,
+        "cpwer": 0.11119487372785526,
+        "tcpwer": 0.1375800980022616,
+        "der": [
+          0.2147179537160369,
+          0.13742542035798314
+        ],
+        "http_seconds": 77.72601399500854,
+        "body_sha256": "d6aeaa53d630eca9601aa44f620df1bf985be3f00d49d801b18779126ccfdaaa",
+        "overlapping_rows": 179,
+        "baseline_exact": false,
+        "gpu_verified": true,
+        "omit_max_tokens": true,
+        "audio_sha256": "3e2560b19bee6952c7c7ce041b0f1ea8a7ea9468044c4eea79d2a2c67e24ab0f",
+        "duration": 1049.3546875
+      }
+    ],
+    "control": {
+      "version": "0.1.3",
+      "api": "0.3.114",
+      "order": [
+        {
+          "fixture": "overlap",
+          "tokens": 1032,
+          "words": 690,
+          "segments": 108,
+          "speakers": 4,
+          "unattributed": 0,
+          "cpwer": 0.1676056338028169,
+          "tcpwer": 0.18732394366197183,
+          "der": [
+            0.2936052423454971,
+            0.22725844036199894
+          ],
+          "http_seconds": 22.532721383031458,
+          "body_sha256": "ece15a92c283b05a3ed9c9c9548b159bd8d4e4e5d4734d7080ff8f2ae48915f4",
+          "overlapping_rows": 45,
+          "baseline_exact": true,
+          "gpu_verified": true,
+          "omit_max_tokens": false
+        },
+        {
+          "fixture": "whole",
+          "tokens": 3667,
+          "words": 2560,
+          "segments": 344,
+          "speakers": 4,
+          "unattributed": 0,
+          "cpwer": 0.11119487372785526,
+          "tcpwer": 0.1375800980022616,
+          "der": [
+            0.2147363633410223,
+            0.13742542035798314
+          ],
+          "http_seconds": 77.76168098399648,
+          "body_sha256": "f496226eee9f6b6dcade8c1fe07ce339a5a29cc62f78b65a9d65f75c988bf8ad",
+          "overlapping_rows": 180,
+          "baseline_exact": true,
+          "gpu_verified": true,
+          "omit_max_tokens": false
+        },
+        {
+          "fixture": "heldout",
+          "tokens": 1848,
+          "words": 1303,
+          "segments": 141,
+          "speakers": 4,
+          "unattributed": 0,
+          "cpwer": 0.21884272997032642,
+          "tcpwer": 0.24406528189910978,
+          "der": [
+            0.24615192974442882,
+            0.16404036429053243
+          ],
+          "http_seconds": 39.68315000797156,
+          "body_sha256": "e9f7fbb3a28d7315b1cc85ea0e75c517ae0adea90f06cf73a5bd58a09f762b94",
+          "overlapping_rows": 68,
+          "baseline_exact": true,
+          "gpu_verified": true,
+          "omit_max_tokens": false
+        },
+        {
+          "fixture": "whole",
+          "tokens": 3667,
+          "words": 2560,
+          "segments": 344,
+          "speakers": 4,
+          "unattributed": 0,
+          "cpwer": 0.11119487372785526,
+          "tcpwer": 0.1375800980022616,
+          "der": [
+            0.2147363633410223,
+            0.13742542035798314
+          ],
+          "http_seconds": 77.6832968830131,
+          "body_sha256": "f496226eee9f6b6dcade8c1fe07ce339a5a29cc62f78b65a9d65f75c988bf8ad",
+          "overlapping_rows": 180,
+          "baseline_exact": true,
+          "gpu_verified": true,
+          "omit_max_tokens": true
+        }
+      ]
+    },
+    "comparisons": {
+      "0-overlap": {
+        "changed_fields": [],
+        "word_text_and_speakers_equal": true,
+        "word_bounds_changed": 0,
+        "max_word_shift_ms": 0,
+        "activity_only_in_first": [],
+        "activity_only_in_second": []
+      },
+      "1-whole": {
+        "changed_fields": [],
+        "word_text_and_speakers_equal": true,
+        "word_bounds_changed": 0,
+        "max_word_shift_ms": 0,
+        "activity_only_in_first": [],
+        "activity_only_in_second": []
+      },
+      "2-heldout": {
+        "changed_fields": [],
+        "word_text_and_speakers_equal": true,
+        "word_bounds_changed": 0,
+        "max_word_shift_ms": 0,
+        "activity_only_in_first": [],
+        "activity_only_in_second": []
+      },
+      "3-whole": {
+        "changed_fields": [
+          "segments",
+          "words"
+        ],
+        "word_text_and_speakers_equal": true,
+        "word_bounds_changed": 1,
+        "max_word_shift_ms": 10.0,
+        "activity_only_in_first": [
+          [
+            "slot:2",
+            1046.191,
+            1047.999
+          ]
+        ],
+        "activity_only_in_second": [
+          [
+            "slot:2",
+            1042.031,
+            1042.589
+          ],
+          [
+            "slot:2",
+            1046.191,
+            1048.469
+          ]
+        ]
+      },
+      "candidate_whole_replay": {
+        "changed_fields": [
+          "segments",
+          "words"
+        ],
+        "word_text_and_speakers_equal": true,
+        "word_bounds_changed": 1,
+        "max_word_shift_ms": 10.0,
+        "activity_only_in_first": [
+          [
+            "slot:2",
+            1042.031,
+            1042.589
+          ],
+          [
+            "slot:2",
+            1046.191,
+            1048.469
+          ]
+        ],
+        "activity_only_in_second": [
+          [
+            "slot:2",
+            1046.191,
+            1047.999
+          ]
+        ]
+      },
+      "released_whole_replay": {
+        "changed_fields": [],
+        "word_text_and_speakers_equal": true,
+        "word_bounds_changed": 0,
+        "max_word_shift_ms": 0,
+        "activity_only_in_first": [],
+        "activity_only_in_second": []
+      }
+    },
+    "candidate_repeat": {
+      "order": [
+        {
+          "fixture": "overlap",
+          "tokens": 1032,
+          "words": 690,
+          "segments": 108,
+          "speakers": 4,
+          "unattributed": 0,
+          "cpwer": 0.1676056338028169,
+          "tcpwer": 0.18732394366197183,
+          "der": [
+            0.2936052423454971,
+            0.22725844036199894
+          ],
+          "http_seconds": 22.545436538988724,
+          "body_sha256": "ece15a92c283b05a3ed9c9c9548b159bd8d4e4e5d4734d7080ff8f2ae48915f4",
+          "overlapping_rows": 45,
+          "baseline_exact": true,
+          "gpu_verified": true,
+          "omit_max_tokens": false
+        },
+        {
+          "fixture": "whole",
+          "tokens": 3667,
+          "words": 2560,
+          "segments": 344,
+          "speakers": 4,
+          "unattributed": 0,
+          "cpwer": 0.11119487372785526,
+          "tcpwer": 0.1375800980022616,
+          "der": [
+            0.2147363633410223,
+            0.13742542035798314
+          ],
+          "http_seconds": 77.76457500900142,
+          "body_sha256": "f496226eee9f6b6dcade8c1fe07ce339a5a29cc62f78b65a9d65f75c988bf8ad",
+          "overlapping_rows": 180,
+          "baseline_exact": true,
+          "gpu_verified": true,
+          "omit_max_tokens": false
+        },
+        {
+          "fixture": "heldout",
+          "tokens": 1848,
+          "words": 1303,
+          "segments": 141,
+          "speakers": 4,
+          "unattributed": 0,
+          "cpwer": 0.21884272997032642,
+          "tcpwer": 0.24406528189910978,
+          "der": [
+            0.24615192974442882,
+            0.16404036429053243
+          ],
+          "http_seconds": 39.65267169504659,
+          "body_sha256": "e9f7fbb3a28d7315b1cc85ea0e75c517ae0adea90f06cf73a5bd58a09f762b94",
+          "overlapping_rows": 68,
+          "baseline_exact": true,
+          "gpu_verified": true,
+          "omit_max_tokens": false
+        },
+        {
+          "fixture": "whole",
+          "tokens": 3667,
+          "words": 2560,
+          "segments": 344,
+          "speakers": 4,
+          "unattributed": 0,
+          "cpwer": 0.11119487372785526,
+          "tcpwer": 0.1375800980022616,
+          "der": [
+            0.2147363633410223,
+            0.13742542035798314
+          ],
+          "http_seconds": 77.74749201303348,
+          "body_sha256": "f496226eee9f6b6dcade8c1fe07ce339a5a29cc62f78b65a9d65f75c988bf8ad",
+          "overlapping_rows": 180,
+          "baseline_exact": true,
+          "gpu_verified": true,
+          "omit_max_tokens": true
+        }
+      ],
+      "comparisons": {
+        "0-overlap": {
+          "changed_fields": [],
+          "word_text_and_speakers_equal": true,
+          "word_bounds_changed": 0,
+          "max_word_shift_ms": 0,
+          "activity_only_in_first": [],
+          "activity_only_in_second": []
+        },
+        "1-whole": {
+          "changed_fields": [],
+          "word_text_and_speakers_equal": true,
+          "word_bounds_changed": 0,
+          "max_word_shift_ms": 0,
+          "activity_only_in_first": [],
+          "activity_only_in_second": []
+        },
+        "2-heldout": {
+          "changed_fields": [],
+          "word_text_and_speakers_equal": true,
+          "word_bounds_changed": 0,
+          "max_word_shift_ms": 0,
+          "activity_only_in_first": [],
+          "activity_only_in_second": []
+        },
+        "3-whole": {
+          "changed_fields": [],
+          "word_text_and_speakers_equal": true,
+          "word_bounds_changed": 0,
+          "max_word_shift_ms": 0,
+          "activity_only_in_first": [],
+          "activity_only_in_second": []
+        },
+        "candidate_whole_replay": {
+          "changed_fields": [],
+          "word_text_and_speakers_equal": true,
+          "word_bounds_changed": 0,
+          "max_word_shift_ms": 0,
+          "activity_only_in_first": [],
+          "activity_only_in_second": []
+        },
+        "released_whole_replay": {
+          "changed_fields": [],
+          "word_text_and_speakers_equal": true,
+          "word_bounds_changed": 0,
+          "max_word_shift_ms": 0,
+          "activity_only_in_first": [],
+          "activity_only_in_second": []
+        }
+      }
+    }
+  },
+  "response_comparison": {
+    "clip_seconds": 30,
+    "api": "0.3.115",
+    "vibevoice_candidate": "16eb4a5a7e13b8e6339f4040dfdc25d44eb5804e",
+    "runs": [
+      {
+        "model": "nemotron-3.5-transcribe",
+        "segments": 10,
+        "words": 54,
+        "speaker_count": 3,
+        "rows": 54,
+        "status": "complete",
+        "stream": true,
+        "replay": true,
+        "errors": 2,
+        "backend": "vulkan"
+      },
+      {
+        "model": "vibevoice-asr",
+        "segments": 4,
+        "words": 0,
+        "speaker_count": 1,
+        "rows": 3,
+        "status": "partial",
+        "stream": true,
+        "replay": true,
+        "errors": 2,
+        "backend": "hip"
+      }
+    ]
+  },
+  "encoder_only": {
+    "api": "nemo_speech_asr_diarize_f32",
+    "columns": [
+      "fixture",
+      "changed_probabilities_vs_first",
+      "max_abs_difference_vs_first"
+    ],
+    "runs_by_patch": {
+      "0.1.3": [
+        [
+          "overlap",
+          null,
+          null
+        ],
+        [
+          "whole",
+          null,
+          null
+        ],
+        [
+          "heldout",
+          null,
+          null
+        ],
+        [
+          "whole",
+          0,
+          0.0
+        ],
+        [
+          "whole",
+          0,
+          0.0
+        ],
+        [
+          "overlap",
+          0,
+          0.0
+        ],
+        [
+          "whole",
+          0,
+          0.0
+        ],
+        [
+          "heldout",
+          8,
+          0.111514
+        ],
+        [
+          "whole",
+          0,
+          0.0
+        ],
+        [
+          "heldout",
+          8,
+          0.111514
+        ],
+        [
+          "whole",
+          0,
+          0.0
+        ],
+        [
+          "heldout",
+          8,
+          0.111514
+        ],
+        [
+          "whole",
+          0,
+          0.0
+        ],
+        [
+          "heldout",
+          8,
+          0.111514
+        ]
+      ],
+      "0.1.4": [
+        [
+          "overlap",
+          null,
+          null
+        ],
+        [
+          "whole",
+          null,
+          null
+        ],
+        [
+          "heldout",
+          null,
+          null
+        ],
+        [
+          "whole",
+          0,
+          0.0
+        ],
+        [
+          "whole",
+          0,
+          0.0
+        ],
+        [
+          "overlap",
+          0,
+          0.0
+        ],
+        [
+          "whole",
+          0,
+          0.0
+        ],
+        [
+          "heldout",
+          8,
+          0.193019
+        ],
+        [
+          "whole",
+          0,
+          0.0
+        ],
+        [
+          "heldout",
+          8,
+          0.193019
+        ],
+        [
+          "whole",
+          0,
+          0.0
+        ],
+        [
+          "heldout",
+          8,
+          0.193019
+        ],
+        [
+          "whole",
+          0,
+          0.0
+        ],
+        [
+          "heldout",
+          8,
+          0.193019
+        ]
+      ]
+    }
+  }
+}

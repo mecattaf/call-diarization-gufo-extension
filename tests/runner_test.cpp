@@ -7,6 +7,13 @@
 #include <stdexcept>
 
 namespace {
+template<class Result>
+bool RequestFlagMatches(const Result& result, bool expected) {
+  if constexpr (requires { result.invalid_request; })
+    return result.invalid_request == expected;
+  return true;  // Legacy hosts have no request flag.
+}
+
 void Require(bool condition, const char* message) {
   if (!condition) throw std::runtime_error(message);
 }
@@ -156,6 +163,31 @@ int main() {
             "partial alignment or output-budget exhaustion hidden");
     fake_sdk::state.generation_complete = true;
     fake_sdk::state.unaligned_words = 0;
+    // A native request rejection must be distinguishable from SDK failures
+    // even when the SDK returns exactly the same diagnostic text for both.
+    fake_sdk::state.status = NEMO_SPEECH_ASR_ERROR_INVALID_REQUEST;
+    Require(!runner->Transcribe(request, {}, &result, &error) &&
+            RequestFlagMatches(result, true) && !result.invalid_audio &&
+            error == "NeMo Speech SDK: fake failure", "native request error lost");
+    for (auto status : {NEMO_SPEECH_ASR_ERROR_INVALID_ARGUMENT, NEMO_SPEECH_ASR_ERROR_RUNTIME,
+                        NEMO_SPEECH_ASR_ERROR_OUT_OF_MEMORY, NEMO_SPEECH_ASR_ERROR_RESOURCE_EXHAUSTED,
+                        NEMO_SPEECH_ASR_ERROR_UNAVAILABLE, NEMO_SPEECH_ASR_ERROR_CANCELLED}) {
+      fake_sdk::state.status = status;
+      Require(!runner->Transcribe(request, {}, &result, &error) &&
+              RequestFlagMatches(result, false) && !result.invalid_audio,
+              "native service failure mislabeled as client input");
+    }
+    fake_sdk::state.status = NEMO_SPEECH_ASR_OK;
+    const auto calls_before_text = fake_sdk::state.calls;
+    for (bool language : {false, true}) {
+      auto bad = request;
+      (language ? *bad.language : bad.context) += std::string("\0ignored", 8);
+      Require(!runner->Transcribe(bad, {}, &result, &error) && RequestFlagMatches(result, true) &&
+              !result.invalid_audio && fake_sdk::state.calls == calls_before_text,
+              "NUL in a request field reached the SDK");
+    }
+    Require(runner->Transcribe(request, {}, &result, &error) && RequestFlagMatches(result, false) &&
+            result.text == "one two three", "rejection leaked into a later request");
     fake_sdk::state.verified = false;
     Require(!runner->Transcribe(request, {}, &result, &error) && !result.inference_provenance,
             "unverified GPU execution accepted");
@@ -181,12 +213,13 @@ int main() {
             "consumer exception crossed the C callback boundary");
     request.max_new_tokens = 65537;
     const int calls_before_limit = fake_sdk::state.calls;
-    Require(!runner->Transcribe(request, {}, &result, &error) && fake_sdk::state.calls == calls_before_limit,
+    Require(!runner->Transcribe(request, {}, &result, &error) && fake_sdk::state.calls == calls_before_limit &&
+            RequestFlagMatches(result, true) && !result.invalid_audio,
             "unsupported output cap entered inference");
     request.max_new_tokens = 8192;
     audio[0] = std::numeric_limits<float>::quiet_NaN();
-    Require(!runner->Transcribe(request, {}, &result, &error) && result.invalid_audio,
-            "nonfinite PCM accepted");
+    Require(!runner->Transcribe(request, {}, &result, &error) && result.invalid_audio &&
+            RequestFlagMatches(result, false), "nonfinite PCM accepted");
     std::cout << "native SDK contract: overlap, provenance, limits, partial results and cancellation passed\n";
     return EXIT_SUCCESS;
   } catch (const std::exception& error) {

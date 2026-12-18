@@ -42,6 +42,8 @@ nemo_speech_asr_status nemo_speech_asr_recognize_f32(
   fake_sdk::state.instructions = opts->instructions ? opts->instructions : "";
   if (opts->is_cancelled && opts->is_cancelled(opts->cancel_user_data))
     return NEMO_SPEECH_ASR_ERROR_CANCELLED;
+  if (fake_sdk::state.status != NEMO_SPEECH_ASR_OK)
+    return fake_sdk::state.status;
   if (opts->on_text && !opts->on_text(opts->text_user_data, "<sp", 3))
     return NEMO_SPEECH_ASR_ERROR_CANCELLED;
   if (opts->on_text && !opts->on_text(opts->text_user_data, "k:1>one ", 8))

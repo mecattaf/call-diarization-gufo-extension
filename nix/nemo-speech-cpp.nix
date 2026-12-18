@@ -25,7 +25,7 @@ let
 in
 stdenv.mkDerivation {
   pname = "nemo-speech-cpp";
-  version = "0.3.1-gufo-sdk3";
+  version = "0.3.1-gufo-sdk3-request-errors";
 
   src = fetchFromGitHub {
     owner = "NVIDIA";

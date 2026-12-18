@@ -29,6 +29,14 @@ bool Fail(std::string* error, std::string message) {
   return false;
 }
 
+// Older Gufo SDKs only distinguish invalid audio. Leave that flag alone.
+template<class Result>
+bool RejectRequest(Result* result, std::string* error, std::string message) {
+  if constexpr (requires { result->invalid_request = true; })
+    result->invalid_request = true;
+  return Fail(error, std::move(message));
+}
+
 std::filesystem::path DecoderPath(std::string_view root) {
   std::filesystem::path path(root);
   std::error_code ec;
@@ -155,9 +163,14 @@ public:
       if (CallState::Cancel(&state))
         return Fail(error, "transcription cancelled");
       if (request.wav.empty() == request.pcm16k.empty())
-        return Fail(error, "Nemotron Transcribe needs exactly one audio source");
+        return RejectRequest(result, error, "Nemotron Transcribe needs exactly one audio source");
       if (request.max_new_tokens == 0 || request.max_new_tokens > MaximumNewTokens())
-        return Fail(error, "max_new_tokens must be in [1, 65536]");
+        return RejectRequest(result, error, "max_new_tokens must be in [1, 65536]");
+      // The C SDK reads both fields as NUL-terminated strings. Do not silently
+      // truncate client input before the native tokenizer validates it.
+      if (request.context.find('\0') != std::string::npos ||
+          (request.language && request.language->find('\0') != std::string::npos))
+        return RejectRequest(result, error, "prompt and language cannot contain NUL bytes");
 
       const auto decode_started = Clock::now();
       std::vector<float> samples;
@@ -222,12 +235,16 @@ public:
       const auto status = nemo_speech_asr_recognize_f32(
           recognizer_.get(), &options, samples.data(), samples.size(), 16000, &raw);
       std::unique_ptr<nemo_speech_asr_result, DestroyResult> owned(raw);
-      if (status != NEMO_SPEECH_ASR_OK)
-        return Fail(error, status == NEMO_SPEECH_ASR_ERROR_CANCELLED
-                               ? "transcription cancelled"
-                               : "NeMo Speech SDK: " + Text(nemo_speech_asr_last_error()));
-      if (CallState::Cancel(&state))
+      if (status == NEMO_SPEECH_ASR_ERROR_CANCELLED || CallState::Cancel(&state))
         return Fail(error, "transcription cancelled");
+      if (status != NEMO_SPEECH_ASR_OK) {
+        auto message = "NeMo Speech SDK: " + Text(nemo_speech_asr_last_error());
+        // INVALID_ARGUMENT also covers model configuration errors (e.g. a
+        // missing CTC head). Only the explicit SALM request status is safe.
+        if (status == NEMO_SPEECH_ASR_ERROR_INVALID_REQUEST)
+          return RejectRequest(result, error, std::move(message));
+        return Fail(error, std::move(message));
+      }
       if (!nemo_speech_asr_result_has_salm(raw))
         return Fail(error, "NeMo Speech SDK did not return native SALM details");
 

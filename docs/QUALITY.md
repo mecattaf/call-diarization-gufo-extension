@@ -7,16 +7,14 @@ themselves (audio, raw responses, logs) stayed on the qualification machine;
 the artifacts carry the scores, receipts and SHA-256 values, with host paths
 replaced by placeholders such as `<bench>` and `<models>`.
 
-In short: on the whole AMI ES2004a meeting, the provider found the four
-speakers with a 21.47% zero-collar DER and an 11.08% speaker-attributed word
-error rate (cpWER). On the IS1009a holdout, which was not used for any choice,
-it scored 24.62% and 21.51%. Release 0.1.2, installed with
-`gufo extension install` into Gufo `main` at `e7b6c36e`, returned responses
-identical to the production check for all three recordings sent in the same
-order (section 2). The decoded words of a recording depend slightly on which
-requests the server handled before it: the whole meeting scored 11.08%, 11.12%
-and 11.68% cpWER in three positions. IQ4_NL was kept over Q8_0 and BF16
-decoders, which did not improve both fixtures (section 3). Microsoft's
+The latest [replay comparison](#request-errors-and-replay) used the
+0.1.4 candidate. The whole AMI ES2004a meeting scored 21.47% zero-collar
+DER and 11.12% speaker-attributed word error (cpWER). The IS1009a holdout
+scored 24.62% and 21.88%. All four speakers were detected in both meetings.
+A repeat preserved every speaker assignment but changed some timestamps
+in one run. Section 2 describes the earlier dependence on request order
+and the decoder reset that addressed it. IQ4_NL was kept over Q8_0 and
+BF16 decoders, which did not improve both fixtures (section 3). Microsoft's
 VibeVoice-ASR, measured the same way, was worse on every fixture and 3.7 to
 5.7 times slower (section 4).
 
@@ -205,6 +203,53 @@ gave the same text and segments as each clip sent alone. The server
 serializes those decodes. The CLI returned nonempty JSON transcription on
 the 20 second clip with its default context and token budget. These runs
 cover one GPU, with no change to the driver or Vulkan settings.
+
+### Request errors and replay
+
+On 2026-12-18 I compared the 0.1.4 candidate on Gufo
+[`e558d329`](https://github.com/gufo-org/gufo/pull/2147) with 0.1.3 on
+`c543aa52`. The [test results](artifacts/request-errors-0.1.4.json) record
+the response hashes, scores, field comparisons and test order. All runs
+used the same IQ4_NL decoder and F16 encoder, RADV on gfx1151, context
+73,728, default CallHome smoothing and the post-call client prompt.
+
+The overlap crop, ES2004a and IS1009a matched the earlier decoder-reset
+responses byte for byte. All three kept verified encoder and decoder
+execution on Vulkan. The fourth request repeated ES2004a without
+`max_tokens`. In the first candidate run the text and all 2,560 speaker
+assignments matched. One word ended at 1,042.58 s instead of 1,042.59 s. One activity
+interval at 1,042.031–1,042.589 s disappeared and another ended at
+1,047.999 s instead of 1,048.469 s. Zero-collar DER moved from 21.4736%
+to 21.4718%. The 250 ms DER, cpWER and tcpWER were unchanged.
+
+Both the 0.1.3 control and a second 0.1.4 run matched all four reference
+hashes, including that final replay. Clients should retain the original
+timestamps if they need exact boundaries.
+
+I also ran 14 calls per SDK build directly through
+`nemo_speech_asr_diarize_f32`, without Gufo or text decoding. On both
+builds the whole meeting and overlap crop produced identical speaker
+probabilities on each repeat. On the holdout, only the last eight values
+varied. This probe did not reproduce or explain the ES2004a difference.
+
+For the request checks I used the same candidate source on both hosts.
+A 30-second clip, context 4,096 and a fixed output cap exercised control
+tokens in the prompt and language, duplicate audio locators, an embedded
+NUL and a prompt longer than the context. The candidate Gufo host returned
+HTTP 400 for each of the five cases. Older Gufo returned 500. Both hosts
+sent exactly one error event in each streaming case. All five subsequent
+valid responses per server matched on text, raw model output, activity,
+words and token count. Bad audio and an excessive token limit retained
+their distinct HTTP 400 codes.
+
+I also ran the [response checker](CALLS.md) on that clip with both
+providers under the candidate Gufo host. Nemotron returned 54 attributed
+words from three speakers. VibeVoice returned four utterances, three
+attributed to one speaker and one unattributed. Its diarization status
+was partial. Each provider's streamed rows and final text agreed with its
+own non-streaming response. This checks representation and recovery on
+a short sample. Use the annotated meetings for accuracy comparisons.
+
 
 ## 3. Decoder and encoder precision
 
