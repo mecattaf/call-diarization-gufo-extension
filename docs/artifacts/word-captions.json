@@ -1,0 +1,197 @@
+{
+  "date": "2026-12-18",
+  "model": "nemotron-3.5-transcribe",
+  "backend": "Vulkan",
+  "gufo": [
+    "c543aa52",
+    "e558d329"
+  ],
+  "extension": [
+    "1d773d9",
+    "9e68225"
+  ],
+  "words_equal": true,
+  "hash_input": "UTF-8 json.dumps(words, sort_keys=True)",
+  "timing_columns": [
+    "median",
+    "p90",
+    "max"
+  ],
+  "clips": [
+    {
+      "fixture": "ami-es2004a-whole",
+      "start_sample": 3016800,
+      "end_sample": 4037759,
+      "reference": 34,
+      "recognized": 20,
+      "matched": 20,
+      "start_ms": [
+        31,
+        88,
+        131
+      ],
+      "end_ms": [
+        31,
+        100,
+        131
+      ],
+      "zero_duration": 0,
+      "words_sha256": "c17bb30097faa79be1f0a506fa053c451613a0d5df6df838b200159b6d43c703"
+    },
+    {
+      "fixture": "ami-es2004a-whole",
+      "start_sample": 7228960,
+      "end_sample": 7375519,
+      "reference": 18,
+      "recognized": 18,
+      "matched": 18,
+      "start_ms": [
+        29,
+        100,
+        140
+      ],
+      "end_ms": [
+        33,
+        446,
+        780
+      ],
+      "zero_duration": 0,
+      "words_sha256": "7618c48a3cb653f22678ef0db3dfddb0c82ebe11256ab882f943af58bb94a580"
+    },
+    {
+      "fixture": "ami-es2004a-whole",
+      "start_sample": 6064960,
+      "end_sample": 6256160,
+      "reference": 21,
+      "recognized": 21,
+      "matched": 21,
+      "start_ms": [
+        45,
+        109,
+        220
+      ],
+      "end_ms": [
+        45,
+        109,
+        220
+      ],
+      "zero_duration": 0,
+      "words_sha256": "b49edb43ba1050a512ae499851a62d92601916b744f16034495162e819310d7f"
+    },
+    {
+      "fixture": "ami-es2004a-whole",
+      "start_sample": 4414720,
+      "end_sample": 4599200,
+      "reference": 6,
+      "recognized": 6,
+      "matched": 5,
+      "start_ms": [
+        80,
+        100,
+        100
+      ],
+      "end_ms": [
+        89,
+        240,
+        240
+      ],
+      "zero_duration": 0,
+      "words_sha256": "78adfaa851b3491fdbf785694d0992e0c19c2a185a8c397a73f2d52ce20335a6"
+    },
+    {
+      "fixture": "ami-is1009a-heldout",
+      "start_sample": 4076960,
+      "end_sample": 4417760,
+      "reference": 52,
+      "recognized": 52,
+      "matched": 52,
+      "start_ms": [
+        34,
+        86,
+        400
+      ],
+      "end_ms": [
+        35,
+        230,
+        954
+      ],
+      "zero_duration": 0,
+      "words_sha256": "9f9da0c3960dda68ea159549627de211fdba71582c2a41ae412533321a54b96b"
+    },
+    {
+      "fixture": "ami-is1009a-heldout",
+      "start_sample": 1450240,
+      "end_sample": 1724159,
+      "reference": 34,
+      "recognized": 34,
+      "matched": 34,
+      "start_ms": [
+        60,
+        170,
+        890
+      ],
+      "end_ms": [
+        80,
+        510,
+        890
+      ],
+      "zero_duration": 1,
+      "words_sha256": "0691fb568a6b33485c4f89345f816456adfb98658345304f99373fe947d81861"
+    },
+    {
+      "fixture": "ami-is1009a-heldout",
+      "start_sample": 5384800,
+      "end_sample": 5560800,
+      "reference": 4,
+      "recognized": 4,
+      "matched": 4,
+      "start_ms": [
+        97,
+        275,
+        275
+      ],
+      "end_ms": [
+        207,
+        1570,
+        1570
+      ],
+      "zero_duration": 0,
+      "words_sha256": "3300bb8150f1accd203497dbadf28b8b8c75c4d9e3291f576809c44523e56ebe"
+    },
+    {
+      "fixture": "ami-is1009a-heldout",
+      "start_sample": 4479680,
+      "end_sample": 4607680,
+      "reference": 15,
+      "recognized": 16,
+      "matched": 15,
+      "start_ms": [
+        40,
+        98,
+        350
+      ],
+      "end_ms": [
+        46,
+        350,
+        2060
+      ],
+      "zero_duration": 0,
+      "words_sha256": "13a19c92d268902814f461aa8b9dd32be262e01b404fc966932278a4b4578d6f"
+    }
+  ],
+  "total": {
+    "reference": 184,
+    "recognized": 171,
+    "matched": 169,
+    "start_ms": [
+      40,
+      110,
+      890
+    ],
+    "end_ms": [
+      48,
+      290,
+      2060
+    ]
+  }
+}

@@ -12,7 +12,7 @@ within one recording.
 
 ## Status
 
-This 0.1.4 candidate distinguishes invalid requests from SDK failures.
+Version 0.1.4 distinguishes invalid requests from SDK failures.
 Rebuild NeMo-Speech.cpp with this checkout's patch even if an earlier ABI 3
 library is installed. It adds the `NEMO_SPEECH_ASR_ERROR_INVALID_REQUEST`
 status without changing the layout of any C structure.
@@ -24,7 +24,7 @@ driver), Linux x86-64.
 
 ## Results
 
-The [0.1.4 candidate checks](docs/artifacts/request-errors-0.1.4.json) on
+The [0.1.4 checks](docs/artifacts/request-errors-0.1.4.json) on
 2026-12-18 reproduced the [0.1.2 decoder-reset responses](docs/artifacts/decoder-reset.json)
 byte for byte on the first pass through all three fixtures. On the fourth
 request ES2004a kept every word and speaker assignment. One word ended
@@ -144,7 +144,7 @@ grep -Fx '#define NEMO_SPEECH_ASR_SDK_ABI_VERSION 3' "$PREFIX/include/nemo_speec
 These are the options of the Nix recipe. They were run as written with GCC
 16.2.0, CMake 4.4.4 and Ninja 1.13.2; the installed public headers were
 identical to the Nix SDK's in that [earlier build](docs/artifacts/release-build-0.1.0.json).
-For this candidate check that the installed header contains
+For 0.1.4, check that the installed header contains
 `NEMO_SPEECH_ASR_ERROR_INVALID_REQUEST` as well as the ABI 3 marker.
 
 ## Use
@@ -231,6 +231,12 @@ gufo transcribe --model nemotron-3.5-transcribe --context 73728 \
   --language en --format json call.wav
 ```
 
+## Single-speaker captions
+
+Use the [word caption guide](docs/CAPTIONS.md) to review aligned words
+and burn highlights into a portrait video with FFmpeg. The [example](examples/word_captions.py)
+reads verbose JSON locally and needs only the Python standard library.
+
 ## Limits
 
 - **One recording of at most one hour** (3,600 s) per request. Longer audio
@@ -276,7 +282,7 @@ Known to build:
 
 | Version | Gufo | API | Verification |
 | --- | --- | --- | --- |
-| 0.1.4 candidate | `e7b6c36e` through `c543aa52` and Gufo #2147 at `e558d329` | 0.3.110 through 0.3.115 | Offline installation and discovery on all six SDKs. GPU recovery on the last two. |
+| 0.1.4 | `e7b6c36e` through `c543aa52` and Gufo #2147 at `e558d329` | 0.3.110 through 0.3.115 | Offline installation and discovery on all six SDKs. GPU recovery on the last two. |
 | 0.1.3 | `e7b6c36e` and `c543aa52` | 0.3.110 and 0.3.114 | Offline SDK installation and provider discovery on both revisions. CPU runner tests on `c543aa52`. |
 | 0.1.2 | `main` at `e7b6c36e4227e13cd8a37883b9be7eee1d4d118e` (unreleased) | 0.3.110 | 2026-12-16: installed with `gufo extension install`, CPU test passed, qualified on the GPU ([QUALITY.md](docs/QUALITY.md#2-the-release-build)) |
 
