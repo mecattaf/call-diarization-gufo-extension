@@ -103,7 +103,7 @@
         "revision": "0af1b20205086c8d74d420929a73da044ef3165c"
       }
     },
-    "gufo-2026-12-27-3b440f24-loading": {
+    "gufo-2026-12-27-3b440f24-loading-2": {
       "engine": "gufo",
       "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
       "dirty": false,
@@ -112,7 +112,7 @@
         "gufo",
         "serve",
         "--port",
-        "57933",
+        "50183",
         "asr",
         "--model",
         "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-IQ4_NL.gguf",
@@ -345,11 +345,11 @@
           "status": "measured",
           "metrics": {
             "load_ready_s": {
-              "value": 135.967205,
+              "value": 6.868974,
               "digits": 2
             }
           },
-          "run": "gufo-2026-12-27-3b440f24-loading"
+          "run": "gufo-2026-12-27-3b440f24-loading-2"
         }
       ]
     },
