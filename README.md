@@ -282,7 +282,7 @@ Known to build:
 
 | Version | Gufo | API | Verification |
 | --- | --- | --- | --- |
-| 0.1.5 | v0.45.0 `3b440f24` and `main` at `80fa31892f3c` | 0.3.138 and 0.3.147 | 2026-12-27: `gufo extension install` and provider discovery on both, with the NeMo-Speech.cpp SDK of 0.1.4. Benchmarks in `docs/benchmarks.json` (Gufo v0.45.0, 10 s clip): 1.07 s per request alone, 12.3x real time with 8 at once, 136 s cold load. Its stage times and device-memory rows are not meaningful for this Vulkan provider: Gufo reports no stage timings for it and `hipMemGetInfo` does not see its memory. |
+| 0.1.5 | v0.45.0 `3b440f24` and `main` at `80fa31892f3c` | 0.3.138 and 0.3.147 | 2026-12-27: `gufo extension install` and provider discovery on both, with the NeMo-Speech.cpp SDK of 0.1.4. Benchmarks in `docs/benchmarks.json` (Gufo v0.45.0, 10 s clip): 0.83 s per request alone, 12.3x real time with 8 at once, 136 s cold load. Stage times and device memory are not in the file: Gufo reports no stage timings for this provider, and the harness's `hipMemGetInfo` counter does not see Vulkan allocations, so the memory row is marked unsupported rather than given a number. |
 | 0.1.4 | `e7b6c36e` through `c543aa52` and Gufo #2147 at `e558d329` | 0.3.110 through 0.3.115 | Offline installation and discovery on all six SDKs. GPU recovery on the last two. |
 | 0.1.3 | `e7b6c36e` and `c543aa52` | 0.3.110 and 0.3.114 | Offline SDK installation and provider discovery on both revisions. CPU runner tests on `c543aa52`. |
 | 0.1.2 | `main` at `e7b6c36e4227e13cd8a37883b9be7eee1d4d118e` (unreleased) | 0.3.110 | 2026-12-16: installed with `gufo extension install`, CPU test passed, qualified on the GPU ([QUALITY.md](docs/QUALITY.md#2-the-release-build)) |

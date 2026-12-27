@@ -28,7 +28,7 @@
   "tables": {
     "single-request": {
       "title": "Single request",
-      "description": "The 10 s English fixture; wall time of the JSON response, first text from a streamed request, stage times from Server-Timing.",
+      "description": "The 10 s English fixture; wall time of the JSON response and first text from a streamed request. Gufo reports no stage timings for this provider, so the encoder and text stages are not measured.",
       "fixed": {
         "concurrency": 1
       },
@@ -39,9 +39,7 @@
         "request_median_s",
         "rtf",
         "realtime_speed_x",
-        "first_text_s",
-        "audio_encode_s",
-        "text_generation_s"
+        "first_text_s"
       ],
       "repetitions": 3,
       "warmup": 1
@@ -82,17 +80,6 @@
         "load_ready_s"
       ],
       "repetitions": 1
-    },
-    "memory": {
-      "title": "Memory occupation",
-      "fixed": {},
-      "axes": [
-        "workload"
-      ],
-      "metrics": [
-        "peak_device_memory_bytes"
-      ],
-      "workload": "10 s clip"
     }
   }
 }

@@ -51,7 +51,7 @@
         "gufo",
         "serve",
         "--port",
-        "49807",
+        "36629",
         "asr",
         "--model",
         "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-IQ4_NL.gguf",
@@ -62,7 +62,7 @@
       ],
       "notes": [
         "clear-english-voice.wav, 10 s English speech, language en; median of 3 warm requests after 1 warm-up",
-        "wall time of a JSON response; first text from a separate streamed request (`stream=true`, first transcript.text.delta); stage times from Server-Timing, encode = features + audio encoder",
+        "wall time of a JSON response; first text from a separate streamed request (`stream=true`, first transcript.text.delta); Gufo reports no stage timings for this provider, so none are recorded",
         "transcript: it is said with truth that every building is constructed stone by stone and the same may be said of knowledge extracted"
       ],
       "date": "2026-12-27",
@@ -94,35 +94,6 @@
       "notes": [
         "C identical streamed requests of clear-english-voice.wav (10 s) per burst; 1 warm-up burst then 1 timed per level",
         "first text = first transcript.text.delta; real-time speed together = C x audio / burst wall time; GTT extra = mem_info_gtt_used over the warm server's"
-      ],
-      "date": "2026-12-27",
-      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
-      "extension": {
-        "name": "call_diarization",
-        "version": "0.1.5",
-        "revision": "0af1b20205086c8d74d420929a73da044ef3165c"
-      }
-    },
-    "gufo-2026-12-27-3b440f24-memory": {
-      "engine": "gufo",
-      "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
-      "dirty": false,
-      "build": "nix-release",
-      "command": [
-        "gufo",
-        "serve",
-        "--port",
-        "43309",
-        "asr",
-        "--model",
-        "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-IQ4_NL.gguf",
-        "--served-model-name",
-        "bench",
-        "--context",
-        "73728"
-      ],
-      "notes": [
-        "peak device-global hipMemGetInfo used (total - free), sampled every 100 ms, minus the 6.38 GiB in use before the server started"
       ],
       "date": "2026-12-27",
       "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
@@ -176,11 +147,9 @@
         "request_median_s",
         "rtf",
         "realtime_speed_x",
-        "first_text_s",
-        "audio_encode_s",
-        "text_generation_s"
+        "first_text_s"
       ],
-      "description": "The 10 s English fixture; wall time of the JSON response, first text from a streamed request, stage times from Server-Timing.",
+      "description": "The 10 s English fixture; wall time of the JSON response and first text from a streamed request. Gufo reports no stage timings for this provider, so the encoder and text stages are not measured.",
       "results": [
         {
           "engine": "gufo",
@@ -190,24 +159,18 @@
           "status": "measured",
           "metrics": {
             "request_median_s": {
-              "value": 1.066263
+              "value": 0.829668
             },
             "rtf": {
-              "value": 0.106626,
+              "value": 0.082967,
               "digits": 4
             },
             "realtime_speed_x": {
-              "value": 9.378552,
+              "value": 12.053018,
               "digits": 1
             },
             "first_text_s": {
-              "value": 0.570632
-            },
-            "audio_encode_s": {
-              "value": 0.0
-            },
-            "text_generation_s": {
-              "value": 0.0
+              "value": 0.460678
             }
           },
           "run": "gufo-2026-12-27-3b440f24-single-request"
@@ -406,15 +369,11 @@
           "params": {
             "workload": "10 s clip"
           },
-          "status": "measured",
-          "metrics": {
-            "peak_device_memory_bytes": {
-              "value": 8433664
-            }
-          },
-          "run": "gufo-2026-12-27-3b440f24-memory"
+          "status": "unsupported",
+          "reason": "The model runs on Vulkan; hipMemGetInfo, the only memory counter the harness uses for this suite, does not see its allocations (it read 8.4 MB), so a value would mean nothing."
         }
-      ]
+      ],
+      "description": "Not measured: the harness reads device memory through hipMemGetInfo, which does not see this provider's Vulkan allocations."
     }
   ]
 }
