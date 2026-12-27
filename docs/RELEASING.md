@@ -94,7 +94,8 @@ source change; local untracked files alter the tree digest too.
 
 Keep `api_version` at the minimum required extension API. Record the
 pinned build revision and any additional builds on current Gufo in the
-README under “Gufo compatibility”. The 0.1.4 candidate pins Gufo `c543aa52`
-(API 0.3.114) and keeps the 0.3.110 floor tested on `e7b6c36e`.
+README under “Gufo compatibility”. The 0.1.5 candidate pins Gufo v0.45.0
+`3b440f24` (API 0.3.138), was also built on `main` at `80fa31892f3c`
+(API 0.3.147), and keeps the 0.3.110 floor tested on `e7b6c36e`.
 The SDK uses only supported extension headers. A new API revision alone
 does not require a new release.

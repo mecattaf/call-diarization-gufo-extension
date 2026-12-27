@@ -12,7 +12,7 @@ within one recording.
 
 ## Status
 
-Version 0.1.4 distinguishes invalid requests from SDK failures.
+Version 0.1.5 adds the benchmark configuration `docs/bench.json` and moves the flake to Gufo v0.45.0; the code is that of 0.1.4, which distinguishes invalid requests from SDK failures.
 Rebuild NeMo-Speech.cpp with this checkout's patch even if an earlier ABI 3
 library is installed. It adds the `NEMO_SPEECH_ASR_ERROR_INVALID_REQUEST`
 status without changing the layout of any C structure.
@@ -73,7 +73,7 @@ NeMo-Speech.cpp SDK ([Build requirements](#build-requirements)), and install
 the extension with CMake pointed at that SDK:
 
 ```sh
-nix profile install github:gufo-org/gufo/c543aa5245a3a2a04f725e34dc98f5685c793cc0#sdk
+nix profile install github:gufo-org/gufo/3b440f2445c2901626220821dc0f0ebb7b6a52c1#sdk
 sdk=$(nix build --no-link --print-out-paths .#nemo-speech-cpp)
 CMAKE_PREFIX_PATH=$sdk gufo extension install "$PWD"
 gufo model install nemotron-3.5-transcribe
@@ -259,7 +259,7 @@ reads verbose JSON locally and needs only the Python standard library.
 ## Gufo compatibility
 
 The `api_version` in `extension.json` is `>= 0.3.110`, the minimum tested
-API. The flake pins Gufo `c543aa52` (API 0.3.114). The extension returns the timed
+API; there is no upper bound. The flake pins Gufo v0.45.0, `3b440f24` (API 0.3.138). The extension returns the timed
 speaker results of
 [gufo-org/gufo#1869](https://github.com/gufo-org/gufo/pull/1869), merged on
 2026-12-13. The new request classification is optional at build time.
@@ -282,6 +282,7 @@ Known to build:
 
 | Version | Gufo | API | Verification |
 | --- | --- | --- | --- |
+| 0.1.5 | v0.45.0 `3b440f24` and `main` at `80fa31892f3c` | 0.3.138 and 0.3.147 | 2026-12-27: `gufo extension install` and provider discovery on both, with the NeMo-Speech.cpp SDK of 0.1.4. Benchmarks: `docs/benchmarks.json` (TODO-RESULTS). |
 | 0.1.4 | `e7b6c36e` through `c543aa52` and Gufo #2147 at `e558d329` | 0.3.110 through 0.3.115 | Offline installation and discovery on all six SDKs. GPU recovery on the last two. |
 | 0.1.3 | `e7b6c36e` and `c543aa52` | 0.3.110 and 0.3.114 | Offline SDK installation and provider discovery on both revisions. CPU runner tests on `c543aa52`. |
 | 0.1.2 | `main` at `e7b6c36e4227e13cd8a37883b9be7eee1d4d118e` (unreleased) | 0.3.110 | 2026-12-16: installed with `gufo extension install`, CPU test passed, qualified on the GPU ([QUALITY.md](docs/QUALITY.md#2-the-release-build)) |
@@ -301,7 +302,7 @@ SDK's headers and runs without a GPU or a model. Build it in a Gufo source tree 
 environment:
 
 ```sh
-nix develop github:gufo-org/gufo/c543aa5245a3a2a04f725e34dc98f5685c793cc0#checks.x86_64-linux.tests
+nix develop github:gufo-org/gufo/3b440f2445c2901626220821dc0f0ebb7b6a52c1#checks.x86_64-linux.tests
 # then, in that shell, from the Gufo source tree:
 for input in $nativeBuildInputs; do   # the environment's XRT, which Gufo's configure looks for
   [ -d "$input/opt/xilinx/xrt" ] && export XILINX_XRT="$input/opt/xilinx/xrt"
