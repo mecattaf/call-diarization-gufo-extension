@@ -16,9 +16,9 @@
   },
   "paths": "<release-scratch> is the release scratch directory on the qualification host; each install used fresh HOME and GUFO_EXTENSIONS_DIR directories under the host runtime-test wrapper, without GPU access",
   "gufo_host": {
-    "source": "github:mecattaf/gufo/3758017e71d39a50ad4482646326c917f72013b9#sdk (gufo-org/gufo#1869)",
+    "source": "github:gufo-org/gufo/3758017e71d39a50ad4482646326c917f72013b9#sdk (gufo-org/gufo#1869)",
     "commit": "3758017e71d39a50ad4482646326c917f72013b9",
-    "how": "nix build --accept-flake-config github:mecattaf/gufo/3758017e71d39a50ad4482646326c917f72013b9#sdk",
+    "how": "nix build --accept-flake-config github:gufo-org/gufo/3758017e71d39a50ad4482646326c917f72013b9#sdk",
     "package": "/nix/store/4d7jnrbiqhh6ivhv61ihy92y7r1k92ys-gufo-sdk-0-unstable-3758017",
     "version_line": "gufo version development (3758017)",
     "extension_api": "0.3.83",
@@ -143,9 +143,9 @@
   "earlier_host_6362adcd": {
     "why": "The release tree was first built, installed and CPU-tested on Gufo at gufo-org/gufo#1869's previous head, 6362adcd, and the GPU check (release-gpu-check.json) served the module of installs.nix_sdk below. 3758017e differs from 6362adcd only in Gufo's CMakeLists.txt (two of #1869's tests also built on Windows). The extension's build inputs were the same files (build_inputs_sha256).",
     "gufo_host": {
-      "source": "github:mecattaf/gufo/6362adcd758635978afb0c5e600fdab2ec37064e#sdk (gufo-org/gufo#1869)",
+      "source": "github:gufo-org/gufo/6362adcd758635978afb0c5e600fdab2ec37064e#sdk (gufo-org/gufo#1869)",
       "commit": "6362adcd758635978afb0c5e600fdab2ec37064e",
-      "how": "nix build --accept-flake-config github:mecattaf/gufo/6362adcd758635978afb0c5e600fdab2ec37064e#sdk",
+      "how": "nix build --accept-flake-config github:gufo-org/gufo/6362adcd758635978afb0c5e600fdab2ec37064e#sdk",
       "package": "/nix/store/77z32k1wlk1vkjhsc3bqi74c2ygmfbil-gufo-sdk-0-unstable-6362adc",
       "version_line": "gufo version development (6362adc)",
       "extension_api": "0.3.83",
