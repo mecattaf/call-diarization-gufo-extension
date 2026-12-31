@@ -91,7 +91,7 @@ nix build .#default
 ```
 
 Without Nix, build Gufo from `main` with Gufo's
-[build guide](https://github.com/gufo-org/gufo/blob/main/docs/install.md),
+[build guide](https://github.com/gufo-org/gufo/blob/main/docs/install/source.md),
 build the SDK with the commands below, and run the same
 `CMAKE_PREFIX_PATH=<SDK prefix> gufo extension install ...` with the same
 compilers.
